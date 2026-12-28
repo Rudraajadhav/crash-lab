@@ -1,0 +1,2361 @@
+{
+ "date": "2026-12-28",
+ "code_commit": "93ea32c64740d8b02c1d33cd3c7c83ef1fe43102",
+ "weights": {
+  "overshoot": 0.5,
+  "recovery": 0.25,
+  "spread": 0.25,
+  "interference": 1.0
+ },
+ "normal": {
+  "overshoot": 1745.0,
+  "recovery": 26.0,
+  "spread": 1475.0
+ },
+ "test_sessions_per_rule": 1000,
+ "search": {
+  "tries": 150,
+  "runs": 3,
+  "training_sessions_per_try": 50,
+  "validation_sessions": 300
+ },
+ "main_fear_assumption": "SAME",
+ "fear": {
+  "FADES": {
+   "rules": {
+    "no rule": {
+     "rule": {},
+     "in_words": "no rule",
+     "score": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "better_than_no_rule_pct": 0.0,
+     "by_crash": {
+      "NONE": {
+       "score": 0.0,
+       "overshoot_pct": 1.54,
+       "recovery_ticks": 7.5,
+       "spread_pct": 0.08,
+       "interference_pct": 0.0
+      },
+      "GIANT_SELLER": {
+       "score": 0.0,
+       "overshoot_pct": 22.78,
+       "recovery_ticks": 32.2,
+       "spread_pct": 0.162,
+       "interference_pct": 0.0
+      },
+      "RUMOUR": {
+       "score": 0.0,
+       "overshoot_pct": 18.18,
+       "recovery_ticks": 39.8,
+       "spread_pct": 0.164,
+       "interference_pct": 0.0
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 0.0,
+       "overshoot_pct": 30.69,
+       "recovery_ticks": 11.8,
+       "spread_pct": 0.184,
+       "interference_pct": 0.0
+      },
+      "BAD_NEWS": {
+       "score": 0.0,
+       "overshoot_pct": 14.86,
+       "recovery_ticks": 39.3,
+       "spread_pct": 0.153,
+       "interference_pct": 0.0
+      }
+     },
+     "other_weights": {
+      "as frozen": 0.0,
+      "equal crash weights": 0.0,
+      "only the fall matters more": 0.0,
+      "ignore trading difficulty": 0.0,
+      "interference costs half": 0.0,
+      "interference costs double": 0.0
+     }
+    },
+    "halt only": {
+     "rule": {
+      "halt_fall_bps": 700,
+      "window": 200,
+      "halt_length": 77,
+      "max_halts": 2
+     },
+     "in_words": "halt 77 ticks after a 7.0% fall, up to 2x (falls measured over 200 ticks)",
+     "score": -44.15,
+     "interval": [
+      -47.72,
+      -40.8
+     ],
+     "better_than_no_rule_pct": 12.3,
+     "by_crash": {
+      "NONE": {
+       "score": -10.4,
+       "overshoot_pct": 1.51,
+       "recovery_ticks": 7.4,
+       "spread_pct": 0.093,
+       "interference_pct": 0.68
+      },
+      "GIANT_SELLER": {
+       "score": -27.3,
+       "overshoot_pct": 20.64,
+       "recovery_ticks": 41.9,
+       "spread_pct": 0.296,
+       "interference_pct": 7.69
+      },
+      "RUMOUR": {
+       "score": -26.2,
+       "overshoot_pct": 9.67,
+       "recovery_ticks": 70.8,
+       "spread_pct": 0.272,
+       "interference_pct": 7.14
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": -28.0,
+       "overshoot_pct": 31.81,
+       "recovery_ticks": 13.5,
+       "spread_pct": 0.326,
+       "interference_pct": 7.7
+      },
+      "BAD_NEWS": {
+       "score": -111.6,
+       "overshoot_pct": 12.68,
+       "recovery_ticks": 136.6,
+       "spread_pct": 0.293,
+       "interference_pct": 7.7
+      }
+     },
+     "other_weights": {
+      "as frozen": -44.2,
+      "equal crash weights": -61.3,
+      "only the fall matters more": -13.3,
+      "ignore trading difficulty": -32.7,
+      "interference costs half": -41.1,
+      "interference costs double": -50.3
+     }
+    },
+    "ban only": {
+     "rule": {
+      "ban_fall_bps": 1000,
+      "window": 200,
+      "ban_length": 1000
+     },
+     "in_words": "ban shorts 1000 ticks after a 10.0% fall (falls measured over 200 ticks)",
+     "score": 28.13,
+     "interval": [
+      26.36,
+      29.87
+     ],
+     "better_than_no_rule_pct": 74.2,
+     "by_crash": {
+      "NONE": {
+       "score": -1.7,
+       "overshoot_pct": 1.37,
+       "recovery_ticks": 8.4,
+       "spread_pct": 0.079,
+       "interference_pct": 0.09
+      },
+      "GIANT_SELLER": {
+       "score": 36.3,
+       "overshoot_pct": 13.96,
+       "recovery_ticks": 21.1,
+       "spread_pct": 0.107,
+       "interference_pct": 0.33
+      },
+      "RUMOUR": {
+       "score": 32.6,
+       "overshoot_pct": 11.94,
+       "recovery_ticks": 25.6,
+       "spread_pct": 0.119,
+       "interference_pct": 0.61
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 25.7,
+       "overshoot_pct": 21.9,
+       "recovery_ticks": 5.8,
+       "spread_pct": 0.141,
+       "interference_pct": 4.71
+      },
+      "BAD_NEWS": {
+       "score": 23.6,
+       "overshoot_pct": 9.77,
+       "recovery_ticks": 35.5,
+       "spread_pct": 0.106,
+       "interference_pct": 1.06
+      }
+     },
+     "other_weights": {
+      "as frozen": 28.1,
+      "equal crash weights": 26.9,
+      "only the fall matters more": 30.3,
+      "ignore trading difficulty": 29.4,
+      "interference costs half": 28.8,
+      "interference costs double": 26.8
+     }
+    },
+    "halt and ban": {
+     "rule": {
+      "halt_fall_bps": 700,
+      "window": 200,
+      "halt_length": 77,
+      "max_halts": 2,
+      "ban_fall_bps": 1000,
+      "ban_length": 1000
+     },
+     "in_words": "halt 77 ticks after a 7.0% fall, up to 2x; ban shorts 1000 ticks after a 10.0% fall (falls measured over 200 ticks)",
+     "score": -32.51,
+     "interval": [
+      -35.86,
+      -29.19
+     ],
+     "better_than_no_rule_pct": 17.3,
+     "by_crash": {
+      "NONE": {
+       "score": -10.9,
+       "overshoot_pct": 1.46,
+       "recovery_ticks": 7.7,
+       "spread_pct": 0.092,
+       "interference_pct": 0.71
+      },
+      "GIANT_SELLER": {
+       "score": -11.3,
+       "overshoot_pct": 16.34,
+       "recovery_ticks": 39.9,
+       "spread_pct": 0.262,
+       "interference_pct": 8.06
+      },
+      "RUMOUR": {
+       "score": -32.8,
+       "overshoot_pct": 7.37,
+       "recovery_ticks": 87.4,
+       "spread_pct": 0.259,
+       "interference_pct": 7.92
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": -6.4,
+       "overshoot_pct": 25.03,
+       "recovery_ticks": 6.2,
+       "spread_pct": 0.288,
+       "interference_pct": 12.42
+      },
+      "BAD_NEWS": {
+       "score": -94.0,
+       "overshoot_pct": 9.45,
+       "recovery_ticks": 130.8,
+       "spread_pct": 0.262,
+       "interference_pct": 8.97
+      }
+     },
+     "other_weights": {
+      "as frozen": -32.5,
+      "equal crash weights": -51.6,
+      "only the fall matters more": 1.9,
+      "ignore trading difficulty": -21.9,
+      "interference costs half": -28.7,
+      "interference costs double": -40.1
+     }
+    },
+    "AI optimiser": {
+     "rule": {
+      "window": 85,
+      "halt_length": 58,
+      "max_halts": 2,
+      "ban_length": 355,
+      "ban_fall_bps": 224
+     },
+     "in_words": "ban shorts 355 ticks after a 2.2% fall (falls measured over 85 ticks)",
+     "score": 26.51,
+     "interval": [
+      24.45,
+      28.4
+     ],
+     "better_than_no_rule_pct": 72.4,
+     "by_crash": {
+      "NONE": {
+       "score": -4.4,
+       "overshoot_pct": 1.25,
+       "recovery_ticks": 9.6,
+       "spread_pct": 0.079,
+       "interference_pct": 0.08
+      },
+      "GIANT_SELLER": {
+       "score": 32.1,
+       "overshoot_pct": 12.86,
+       "recovery_ticks": 30.2,
+       "spread_pct": 0.105,
+       "interference_pct": 0.24
+      },
+      "RUMOUR": {
+       "score": 29.9,
+       "overshoot_pct": 9.79,
+       "recovery_ticks": 36.8,
+       "spread_pct": 0.112,
+       "interference_pct": 0.38
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 27.4,
+       "overshoot_pct": 22.0,
+       "recovery_ticks": 5.8,
+       "spread_pct": 0.142,
+       "interference_pct": 2.16
+      },
+      "BAD_NEWS": {
+       "score": 22.5,
+       "overshoot_pct": 9.86,
+       "recovery_ticks": 36.6,
+       "spread_pct": 0.108,
+       "interference_pct": 0.64
+      }
+     },
+     "other_weights": {
+      "as frozen": 26.5,
+      "equal crash weights": 23.3,
+      "only the fall matters more": 32.2,
+      "ignore trading difficulty": 26.8,
+      "interference costs half": 26.9,
+      "interference costs double": 25.8
+     }
+    },
+    "random search": {
+     "rule": {
+      "window": 192,
+      "halt_length": 128,
+      "max_halts": 3,
+      "ban_length": 596,
+      "ban_fall_bps": 766
+     },
+     "in_words": "ban shorts 596 ticks after a 7.7% fall (falls measured over 192 ticks)",
+     "score": 28.68,
+     "interval": [
+      26.9,
+      30.44
+     ],
+     "better_than_no_rule_pct": 74.9,
+     "by_crash": {
+      "NONE": {
+       "score": -0.1,
+       "overshoot_pct": 1.31,
+       "recovery_ticks": 8.2,
+       "spread_pct": 0.079,
+       "interference_pct": 0.08
+      },
+      "GIANT_SELLER": {
+       "score": 35.6,
+       "overshoot_pct": 13.66,
+       "recovery_ticks": 23.0,
+       "spread_pct": 0.107,
+       "interference_pct": 0.28
+      },
+      "RUMOUR": {
+       "score": 34.7,
+       "overshoot_pct": 11.56,
+       "recovery_ticks": 24.8,
+       "spread_pct": 0.116,
+       "interference_pct": 0.45
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 27.1,
+       "overshoot_pct": 21.8,
+       "recovery_ticks": 5.6,
+       "spread_pct": 0.142,
+       "interference_pct": 3.21
+      },
+      "BAD_NEWS": {
+       "score": 22.6,
+       "overshoot_pct": 9.71,
+       "recovery_ticks": 37.1,
+       "spread_pct": 0.106,
+       "interference_pct": 0.74
+      }
+     },
+     "other_weights": {
+      "as frozen": 28.7,
+      "equal crash weights": 27.2,
+      "only the fall matters more": 31.4,
+      "ignore trading difficulty": 29.9,
+      "interference costs half": 29.1,
+      "interference costs double": 27.7
+     }
+    },
+    "AI without its halt": {
+     "rule": {
+      "window": 85,
+      "halt_length": 58,
+      "max_halts": 2,
+      "ban_length": 355,
+      "ban_fall_bps": 224
+     },
+     "in_words": "ban shorts 355 ticks after a 2.2% fall (falls measured over 85 ticks)",
+     "score": 26.51,
+     "interval": [
+      24.49,
+      28.47
+     ],
+     "better_than_no_rule_pct": 72.4,
+     "by_crash": {
+      "NONE": {
+       "score": -4.4,
+       "overshoot_pct": 1.25,
+       "recovery_ticks": 9.6,
+       "spread_pct": 0.079,
+       "interference_pct": 0.08
+      },
+      "GIANT_SELLER": {
+       "score": 32.1,
+       "overshoot_pct": 12.86,
+       "recovery_ticks": 30.2,
+       "spread_pct": 0.105,
+       "interference_pct": 0.24
+      },
+      "RUMOUR": {
+       "score": 29.9,
+       "overshoot_pct": 9.79,
+       "recovery_ticks": 36.8,
+       "spread_pct": 0.112,
+       "interference_pct": 0.38
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 27.4,
+       "overshoot_pct": 22.0,
+       "recovery_ticks": 5.8,
+       "spread_pct": 0.142,
+       "interference_pct": 2.16
+      },
+      "BAD_NEWS": {
+       "score": 22.5,
+       "overshoot_pct": 9.86,
+       "recovery_ticks": 36.6,
+       "spread_pct": 0.108,
+       "interference_pct": 0.64
+      }
+     },
+     "other_weights": {
+      "as frozen": 26.5,
+      "equal crash weights": 23.3,
+      "only the fall matters more": 32.2,
+      "ignore trading difficulty": 26.8,
+      "interference costs half": 26.9,
+      "interference costs double": 25.8
+     }
+    },
+    "AI without its ban": {
+     "rule": {
+      "window": 85,
+      "halt_length": 58,
+      "max_halts": 2,
+      "ban_length": 355
+     },
+     "in_words": "no rule",
+     "score": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "better_than_no_rule_pct": 0.0,
+     "by_crash": {
+      "NONE": {
+       "score": 0.0,
+       "overshoot_pct": 1.54,
+       "recovery_ticks": 7.5,
+       "spread_pct": 0.08,
+       "interference_pct": 0.0
+      },
+      "GIANT_SELLER": {
+       "score": 0.0,
+       "overshoot_pct": 22.78,
+       "recovery_ticks": 32.2,
+       "spread_pct": 0.162,
+       "interference_pct": 0.0
+      },
+      "RUMOUR": {
+       "score": 0.0,
+       "overshoot_pct": 18.18,
+       "recovery_ticks": 39.8,
+       "spread_pct": 0.164,
+       "interference_pct": 0.0
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 0.0,
+       "overshoot_pct": 30.69,
+       "recovery_ticks": 11.8,
+       "spread_pct": 0.184,
+       "interference_pct": 0.0
+      },
+      "BAD_NEWS": {
+       "score": 0.0,
+       "overshoot_pct": 14.86,
+       "recovery_ticks": 39.3,
+       "spread_pct": 0.153,
+       "interference_pct": 0.0
+      }
+     },
+     "other_weights": {
+      "as frozen": 0.0,
+      "equal crash weights": 0.0,
+      "only the fall matters more": 0.0,
+      "ignore trading difficulty": 0.0,
+      "interference costs half": 0.0,
+      "interference costs double": 0.0
+     }
+    },
+    "never allow shorts": {
+     "rule": {
+      "ban_always": true
+     },
+     "in_words": "never allow short selling",
+     "score": 24.73,
+     "interval": [
+      22.69,
+      26.73
+     ],
+     "better_than_no_rule_pct": 70.6,
+     "by_crash": {
+      "NONE": {
+       "score": -19.5,
+       "overshoot_pct": 1.16,
+       "recovery_ticks": 11.1,
+       "spread_pct": 0.079,
+       "interference_pct": 2.64
+      },
+      "GIANT_SELLER": {
+       "score": 34.2,
+       "overshoot_pct": 12.74,
+       "recovery_ticks": 28.0,
+       "spread_pct": 0.103,
+       "interference_pct": 0.6
+      },
+      "RUMOUR": {
+       "score": 30.3,
+       "overshoot_pct": 9.96,
+       "recovery_ticks": 35.7,
+       "spread_pct": 0.11,
+       "interference_pct": 0.92
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 24.0,
+       "overshoot_pct": 21.8,
+       "recovery_ticks": 6.2,
+       "spread_pct": 0.142,
+       "interference_pct": 6.77
+      },
+      "BAD_NEWS": {
+       "score": 18.9,
+       "overshoot_pct": 9.81,
+       "recovery_ticks": 39.8,
+       "spread_pct": 0.106,
+       "interference_pct": 1.8
+      }
+     },
+     "other_weights": {
+      "as frozen": 24.7,
+      "equal crash weights": 21.5,
+      "only the fall matters more": 30.6,
+      "ignore trading difficulty": 24.7,
+      "interference costs half": 26.0,
+      "interference costs double": 22.2
+     }
+    },
+    "market shut all day": {
+     "rule": {
+      "halt_always": true
+     },
+     "in_words": "market shut all day",
+     "score": -621.93,
+     "interval": [
+      -639.25,
+      -604.63
+     ],
+     "better_than_no_rule_pct": 0.0,
+     "by_crash": {
+      "NONE": {
+       "score": -1645.6,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "GIANT_SELLER": {
+       "score": -255.0,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "RUMOUR": {
+       "score": -271.6,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": -236.3,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "BAD_NEWS": {
+       "score": -1669.2,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 1500.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      }
+     },
+     "other_weights": {
+      "as frozen": -621.9,
+      "equal crash weights": -830.0,
+      "only the fall matters more": -248.0,
+      "ignore trading difficulty": -380.8,
+      "interference costs half": -572.3,
+      "interference costs double": -721.2
+     }
+    }
+   },
+   "ai_versus": {
+    "halt only": {
+     "ai_ahead_by": 70.66,
+     "interval": [
+      68.11,
+      73.09
+     ]
+    },
+    "ban only": {
+     "ai_ahead_by": -1.62,
+     "interval": [
+      -3.06,
+      -0.27
+     ]
+    },
+    "halt and ban": {
+     "ai_ahead_by": 59.02,
+     "interval": [
+      56.88,
+      61.11
+     ]
+    },
+    "random search": {
+     "ai_ahead_by": -2.16,
+     "interval": [
+      -3.56,
+      -0.86
+     ]
+    },
+    "never allow shorts": {
+     "ai_ahead_by": 1.78,
+     "interval": [
+      0.42,
+      3.02
+     ]
+    },
+    "AI without its halt": {
+     "ai_ahead_by": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "AI without its ban": {
+     "ai_ahead_by": 26.51,
+     "interval": [
+      24.06,
+      28.95
+     ]
+    }
+   }
+  },
+  "SAME": {
+   "rules": {
+    "no rule": {
+     "rule": {},
+     "in_words": "no rule",
+     "score": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "better_than_no_rule_pct": 0.0,
+     "by_crash": {
+      "NONE": {
+       "score": 0.0,
+       "overshoot_pct": 1.54,
+       "recovery_ticks": 7.5,
+       "spread_pct": 0.08,
+       "interference_pct": 0.0
+      },
+      "GIANT_SELLER": {
+       "score": 0.0,
+       "overshoot_pct": 22.78,
+       "recovery_ticks": 32.2,
+       "spread_pct": 0.162,
+       "interference_pct": 0.0
+      },
+      "RUMOUR": {
+       "score": 0.0,
+       "overshoot_pct": 18.18,
+       "recovery_ticks": 39.8,
+       "spread_pct": 0.164,
+       "interference_pct": 0.0
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 0.0,
+       "overshoot_pct": 30.69,
+       "recovery_ticks": 11.8,
+       "spread_pct": 0.184,
+       "interference_pct": 0.0
+      },
+      "BAD_NEWS": {
+       "score": 0.0,
+       "overshoot_pct": 14.86,
+       "recovery_ticks": 39.3,
+       "spread_pct": 0.153,
+       "interference_pct": 0.0
+      }
+     },
+     "other_weights": {
+      "as frozen": 0.0,
+      "equal crash weights": 0.0,
+      "only the fall matters more": 0.0,
+      "ignore trading difficulty": 0.0,
+      "interference costs half": 0.0,
+      "interference costs double": 0.0
+     }
+    },
+    "halt only": {
+     "rule": {
+      "halt_fall_bps": 700,
+      "window": 200,
+      "halt_length": 77,
+      "max_halts": 2
+     },
+     "in_words": "halt 77 ticks after a 7.0% fall, up to 2x (falls measured over 200 ticks)",
+     "score": -42.46,
+     "interval": [
+      -45.92,
+      -39.21
+     ],
+     "better_than_no_rule_pct": 12.1,
+     "by_crash": {
+      "NONE": {
+       "score": -11.2,
+       "overshoot_pct": 1.51,
+       "recovery_ticks": 7.6,
+       "spread_pct": 0.093,
+       "interference_pct": 0.68
+      },
+      "GIANT_SELLER": {
+       "score": -28.1,
+       "overshoot_pct": 21.32,
+       "recovery_ticks": 40.8,
+       "spread_pct": 0.297,
+       "interference_pct": 7.69
+      },
+      "RUMOUR": {
+       "score": -31.1,
+       "overshoot_pct": 18.05,
+       "recovery_ticks": 45.6,
+       "spread_pct": 0.305,
+       "interference_pct": 7.6
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": -25.4,
+       "overshoot_pct": 31.06,
+       "recovery_ticks": 12.1,
+       "spread_pct": 0.327,
+       "interference_pct": 7.7
+      },
+      "BAD_NEWS": {
+       "score": -100.1,
+       "overshoot_pct": 15.41,
+       "recovery_ticks": 115.5,
+       "spread_pct": 0.294,
+       "interference_pct": 7.7
+      }
+     },
+     "other_weights": {
+      "as frozen": -42.5,
+      "equal crash weights": -54.8,
+      "only the fall matters more": -20.2,
+      "ignore trading difficulty": -28.8,
+      "interference costs half": -39.3,
+      "interference costs double": -48.7
+     }
+    },
+    "ban only": {
+     "rule": {
+      "ban_fall_bps": 1000,
+      "window": 200,
+      "ban_length": 1000
+     },
+     "in_words": "ban shorts 1000 ticks after a 10.0% fall (falls measured over 200 ticks)",
+     "score": 28.13,
+     "interval": [
+      26.44,
+      29.9
+     ],
+     "better_than_no_rule_pct": 74.2,
+     "by_crash": {
+      "NONE": {
+       "score": -1.7,
+       "overshoot_pct": 1.37,
+       "recovery_ticks": 8.4,
+       "spread_pct": 0.079,
+       "interference_pct": 0.09
+      },
+      "GIANT_SELLER": {
+       "score": 36.3,
+       "overshoot_pct": 13.96,
+       "recovery_ticks": 21.1,
+       "spread_pct": 0.107,
+       "interference_pct": 0.33
+      },
+      "RUMOUR": {
+       "score": 32.6,
+       "overshoot_pct": 11.94,
+       "recovery_ticks": 25.6,
+       "spread_pct": 0.119,
+       "interference_pct": 0.61
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 25.7,
+       "overshoot_pct": 21.9,
+       "recovery_ticks": 5.8,
+       "spread_pct": 0.141,
+       "interference_pct": 4.71
+      },
+      "BAD_NEWS": {
+       "score": 23.6,
+       "overshoot_pct": 9.77,
+       "recovery_ticks": 35.5,
+       "spread_pct": 0.106,
+       "interference_pct": 1.06
+      }
+     },
+     "other_weights": {
+      "as frozen": 28.1,
+      "equal crash weights": 26.9,
+      "only the fall matters more": 30.3,
+      "ignore trading difficulty": 29.4,
+      "interference costs half": 28.8,
+      "interference costs double": 26.8
+     }
+    },
+    "halt and ban": {
+     "rule": {
+      "halt_fall_bps": 700,
+      "window": 200,
+      "halt_length": 77,
+      "max_halts": 2,
+      "ban_fall_bps": 1000,
+      "ban_length": 1000
+     },
+     "in_words": "halt 77 ticks after a 7.0% fall, up to 2x; ban shorts 1000 ticks after a 10.0% fall (falls measured over 200 ticks)",
+     "score": -25.24,
+     "interval": [
+      -28.29,
+      -22.28
+     ],
+     "better_than_no_rule_pct": 20.1,
+     "by_crash": {
+      "NONE": {
+       "score": -11.0,
+       "overshoot_pct": 1.46,
+       "recovery_ticks": 7.6,
+       "spread_pct": 0.092,
+       "interference_pct": 0.71
+      },
+      "GIANT_SELLER": {
+       "score": -9.1,
+       "overshoot_pct": 16.71,
+       "recovery_ticks": 36.0,
+       "spread_pct": 0.262,
+       "interference_pct": 8.06
+      },
+      "RUMOUR": {
+       "score": -19.5,
+       "overshoot_pct": 15.41,
+       "recovery_ticks": 43.7,
+       "spread_pct": 0.276,
+       "interference_pct": 8.27
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": -4.6,
+       "overshoot_pct": 24.1,
+       "recovery_ticks": 6.2,
+       "spread_pct": 0.29,
+       "interference_pct": 12.43
+      },
+      "BAD_NEWS": {
+       "score": -79.0,
+       "overshoot_pct": 12.22,
+       "recovery_ticks": 106.6,
+       "spread_pct": 0.26,
+       "interference_pct": 8.8
+      }
+     },
+     "other_weights": {
+      "as frozen": -25.2,
+      "equal crash weights": -38.0,
+      "only the fall matters more": -2.3,
+      "ignore trading difficulty": -11.5,
+      "interference costs half": -21.4,
+      "interference costs double": -32.8
+     }
+    },
+    "AI optimiser": {
+     "rule": {
+      "window": 51,
+      "halt_length": 6,
+      "max_halts": 1,
+      "ban_length": 274,
+      "ban_fall_bps": 201
+     },
+     "in_words": "ban shorts 274 ticks after a 2.0% fall (falls measured over 51 ticks)",
+     "score": 26.31,
+     "interval": [
+      24.34,
+      28.28
+     ],
+     "better_than_no_rule_pct": 72.1,
+     "by_crash": {
+      "NONE": {
+       "score": -2.6,
+       "overshoot_pct": 1.25,
+       "recovery_ticks": 9.1,
+       "spread_pct": 0.079,
+       "interference_pct": 0.09
+      },
+      "GIANT_SELLER": {
+       "score": 31.9,
+       "overshoot_pct": 12.8,
+       "recovery_ticks": 30.6,
+       "spread_pct": 0.106,
+       "interference_pct": 0.23
+      },
+      "RUMOUR": {
+       "score": 28.6,
+       "overshoot_pct": 9.64,
+       "recovery_ticks": 38.8,
+       "spread_pct": 0.112,
+       "interference_pct": 0.38
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 27.1,
+       "overshoot_pct": 22.1,
+       "recovery_ticks": 6.1,
+       "spread_pct": 0.141,
+       "interference_pct": 2.06
+      },
+      "BAD_NEWS": {
+       "score": 23.1,
+       "overshoot_pct": 9.88,
+       "recovery_ticks": 36.1,
+       "spread_pct": 0.107,
+       "interference_pct": 0.6
+      }
+     },
+     "other_weights": {
+      "as frozen": 26.3,
+      "equal crash weights": 23.0,
+      "only the fall matters more": 32.2,
+      "ignore trading difficulty": 26.4,
+      "interference costs half": 26.6,
+      "interference costs double": 25.6
+     }
+    },
+    "random search": {
+     "rule": {
+      "window": 192,
+      "halt_length": 128,
+      "max_halts": 3,
+      "ban_length": 596,
+      "ban_fall_bps": 766
+     },
+     "in_words": "ban shorts 596 ticks after a 7.7% fall (falls measured over 192 ticks)",
+     "score": 28.68,
+     "interval": [
+      26.95,
+      30.43
+     ],
+     "better_than_no_rule_pct": 74.9,
+     "by_crash": {
+      "NONE": {
+       "score": -0.1,
+       "overshoot_pct": 1.31,
+       "recovery_ticks": 8.2,
+       "spread_pct": 0.079,
+       "interference_pct": 0.08
+      },
+      "GIANT_SELLER": {
+       "score": 35.6,
+       "overshoot_pct": 13.66,
+       "recovery_ticks": 23.0,
+       "spread_pct": 0.107,
+       "interference_pct": 0.28
+      },
+      "RUMOUR": {
+       "score": 34.7,
+       "overshoot_pct": 11.56,
+       "recovery_ticks": 24.8,
+       "spread_pct": 0.116,
+       "interference_pct": 0.45
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 27.1,
+       "overshoot_pct": 21.8,
+       "recovery_ticks": 5.6,
+       "spread_pct": 0.142,
+       "interference_pct": 3.21
+      },
+      "BAD_NEWS": {
+       "score": 22.6,
+       "overshoot_pct": 9.71,
+       "recovery_ticks": 37.1,
+       "spread_pct": 0.106,
+       "interference_pct": 0.74
+      }
+     },
+     "other_weights": {
+      "as frozen": 28.7,
+      "equal crash weights": 27.2,
+      "only the fall matters more": 31.4,
+      "ignore trading difficulty": 29.9,
+      "interference costs half": 29.1,
+      "interference costs double": 27.7
+     }
+    },
+    "AI without its halt": {
+     "rule": {
+      "window": 51,
+      "halt_length": 6,
+      "max_halts": 1,
+      "ban_length": 274,
+      "ban_fall_bps": 201
+     },
+     "in_words": "ban shorts 274 ticks after a 2.0% fall (falls measured over 51 ticks)",
+     "score": 26.31,
+     "interval": [
+      24.32,
+      28.33
+     ],
+     "better_than_no_rule_pct": 72.1,
+     "by_crash": {
+      "NONE": {
+       "score": -2.6,
+       "overshoot_pct": 1.25,
+       "recovery_ticks": 9.1,
+       "spread_pct": 0.079,
+       "interference_pct": 0.09
+      },
+      "GIANT_SELLER": {
+       "score": 31.9,
+       "overshoot_pct": 12.8,
+       "recovery_ticks": 30.6,
+       "spread_pct": 0.106,
+       "interference_pct": 0.23
+      },
+      "RUMOUR": {
+       "score": 28.6,
+       "overshoot_pct": 9.64,
+       "recovery_ticks": 38.8,
+       "spread_pct": 0.112,
+       "interference_pct": 0.38
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 27.1,
+       "overshoot_pct": 22.1,
+       "recovery_ticks": 6.1,
+       "spread_pct": 0.141,
+       "interference_pct": 2.06
+      },
+      "BAD_NEWS": {
+       "score": 23.1,
+       "overshoot_pct": 9.88,
+       "recovery_ticks": 36.1,
+       "spread_pct": 0.107,
+       "interference_pct": 0.6
+      }
+     },
+     "other_weights": {
+      "as frozen": 26.3,
+      "equal crash weights": 23.0,
+      "only the fall matters more": 32.2,
+      "ignore trading difficulty": 26.4,
+      "interference costs half": 26.6,
+      "interference costs double": 25.6
+     }
+    },
+    "AI without its ban": {
+     "rule": {
+      "window": 51,
+      "halt_length": 6,
+      "max_halts": 1,
+      "ban_length": 274
+     },
+     "in_words": "no rule",
+     "score": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "better_than_no_rule_pct": 0.0,
+     "by_crash": {
+      "NONE": {
+       "score": 0.0,
+       "overshoot_pct": 1.54,
+       "recovery_ticks": 7.5,
+       "spread_pct": 0.08,
+       "interference_pct": 0.0
+      },
+      "GIANT_SELLER": {
+       "score": 0.0,
+       "overshoot_pct": 22.78,
+       "recovery_ticks": 32.2,
+       "spread_pct": 0.162,
+       "interference_pct": 0.0
+      },
+      "RUMOUR": {
+       "score": 0.0,
+       "overshoot_pct": 18.18,
+       "recovery_ticks": 39.8,
+       "spread_pct": 0.164,
+       "interference_pct": 0.0
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 0.0,
+       "overshoot_pct": 30.69,
+       "recovery_ticks": 11.8,
+       "spread_pct": 0.184,
+       "interference_pct": 0.0
+      },
+      "BAD_NEWS": {
+       "score": 0.0,
+       "overshoot_pct": 14.86,
+       "recovery_ticks": 39.3,
+       "spread_pct": 0.153,
+       "interference_pct": 0.0
+      }
+     },
+     "other_weights": {
+      "as frozen": 0.0,
+      "equal crash weights": 0.0,
+      "only the fall matters more": 0.0,
+      "ignore trading difficulty": 0.0,
+      "interference costs half": 0.0,
+      "interference costs double": 0.0
+     }
+    },
+    "never allow shorts": {
+     "rule": {
+      "ban_always": true
+     },
+     "in_words": "never allow short selling",
+     "score": 24.73,
+     "interval": [
+      22.7,
+      26.78
+     ],
+     "better_than_no_rule_pct": 70.6,
+     "by_crash": {
+      "NONE": {
+       "score": -19.5,
+       "overshoot_pct": 1.16,
+       "recovery_ticks": 11.1,
+       "spread_pct": 0.079,
+       "interference_pct": 2.64
+      },
+      "GIANT_SELLER": {
+       "score": 34.2,
+       "overshoot_pct": 12.74,
+       "recovery_ticks": 28.0,
+       "spread_pct": 0.103,
+       "interference_pct": 0.6
+      },
+      "RUMOUR": {
+       "score": 30.3,
+       "overshoot_pct": 9.96,
+       "recovery_ticks": 35.7,
+       "spread_pct": 0.11,
+       "interference_pct": 0.92
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 24.0,
+       "overshoot_pct": 21.8,
+       "recovery_ticks": 6.2,
+       "spread_pct": 0.142,
+       "interference_pct": 6.77
+      },
+      "BAD_NEWS": {
+       "score": 18.9,
+       "overshoot_pct": 9.81,
+       "recovery_ticks": 39.8,
+       "spread_pct": 0.106,
+       "interference_pct": 1.8
+      }
+     },
+     "other_weights": {
+      "as frozen": 24.7,
+      "equal crash weights": 21.5,
+      "only the fall matters more": 30.6,
+      "ignore trading difficulty": 24.7,
+      "interference costs half": 26.0,
+      "interference costs double": 22.2
+     }
+    },
+    "market shut all day": {
+     "rule": {
+      "halt_always": true
+     },
+     "in_words": "market shut all day",
+     "score": -621.93,
+     "interval": [
+      -639.22,
+      -604.01
+     ],
+     "better_than_no_rule_pct": 0.0,
+     "by_crash": {
+      "NONE": {
+       "score": -1645.6,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "GIANT_SELLER": {
+       "score": -255.0,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "RUMOUR": {
+       "score": -271.6,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": -236.3,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "BAD_NEWS": {
+       "score": -1669.2,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 1500.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      }
+     },
+     "other_weights": {
+      "as frozen": -621.9,
+      "equal crash weights": -830.0,
+      "only the fall matters more": -248.0,
+      "ignore trading difficulty": -380.8,
+      "interference costs half": -572.3,
+      "interference costs double": -721.2
+     }
+    }
+   },
+   "ai_versus": {
+    "halt only": {
+     "ai_ahead_by": 68.77,
+     "interval": [
+      65.99,
+      71.63
+     ]
+    },
+    "ban only": {
+     "ai_ahead_by": -1.82,
+     "interval": [
+      -3.23,
+      -0.49
+     ]
+    },
+    "halt and ban": {
+     "ai_ahead_by": 51.55,
+     "interval": [
+      49.5,
+      53.6
+     ]
+    },
+    "random search": {
+     "ai_ahead_by": -2.36,
+     "interval": [
+      -3.82,
+      -0.95
+     ]
+    },
+    "never allow shorts": {
+     "ai_ahead_by": 1.58,
+     "interval": [
+      0.22,
+      2.93
+     ]
+    },
+    "AI without its halt": {
+     "ai_ahead_by": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "AI without its ban": {
+     "ai_ahead_by": 26.31,
+     "interval": [
+      23.93,
+      28.72
+     ]
+    }
+   }
+  },
+  "GROWS": {
+   "rules": {
+    "no rule": {
+     "rule": {},
+     "in_words": "no rule",
+     "score": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "better_than_no_rule_pct": 0.0,
+     "by_crash": {
+      "NONE": {
+       "score": 0.0,
+       "overshoot_pct": 1.54,
+       "recovery_ticks": 7.5,
+       "spread_pct": 0.08,
+       "interference_pct": 0.0
+      },
+      "GIANT_SELLER": {
+       "score": 0.0,
+       "overshoot_pct": 22.78,
+       "recovery_ticks": 32.2,
+       "spread_pct": 0.162,
+       "interference_pct": 0.0
+      },
+      "RUMOUR": {
+       "score": 0.0,
+       "overshoot_pct": 18.18,
+       "recovery_ticks": 39.8,
+       "spread_pct": 0.164,
+       "interference_pct": 0.0
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 0.0,
+       "overshoot_pct": 30.69,
+       "recovery_ticks": 11.8,
+       "spread_pct": 0.184,
+       "interference_pct": 0.0
+      },
+      "BAD_NEWS": {
+       "score": 0.0,
+       "overshoot_pct": 14.86,
+       "recovery_ticks": 39.3,
+       "spread_pct": 0.153,
+       "interference_pct": 0.0
+      }
+     },
+     "other_weights": {
+      "as frozen": 0.0,
+      "equal crash weights": 0.0,
+      "only the fall matters more": 0.0,
+      "ignore trading difficulty": 0.0,
+      "interference costs half": 0.0,
+      "interference costs double": 0.0
+     }
+    },
+    "halt only": {
+     "rule": {
+      "halt_fall_bps": 700,
+      "window": 200,
+      "halt_length": 77,
+      "max_halts": 2
+     },
+     "in_words": "halt 77 ticks after a 7.0% fall, up to 2x (falls measured over 200 ticks)",
+     "score": -38.47,
+     "interval": [
+      -41.88,
+      -35.05
+     ],
+     "better_than_no_rule_pct": 14.6,
+     "by_crash": {
+      "NONE": {
+       "score": -10.8,
+       "overshoot_pct": 1.53,
+       "recovery_ticks": 7.4,
+       "spread_pct": 0.093,
+       "interference_pct": 0.68
+      },
+      "GIANT_SELLER": {
+       "score": -29.6,
+       "overshoot_pct": 21.0,
+       "recovery_ticks": 43.2,
+       "spread_pct": 0.3,
+       "interference_pct": 7.69
+      },
+      "RUMOUR": {
+       "score": -22.0,
+       "overshoot_pct": 13.74,
+       "recovery_ticks": 47.4,
+       "spread_pct": 0.304,
+       "interference_pct": 7.58
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": -19.8,
+       "overshoot_pct": 28.51,
+       "recovery_ticks": 11.8,
+       "spread_pct": 0.328,
+       "interference_pct": 7.7
+      },
+      "BAD_NEWS": {
+       "score": -96.5,
+       "overshoot_pct": 14.82,
+       "recovery_ticks": 112.4,
+       "spread_pct": 0.299,
+       "interference_pct": 7.7
+      }
+     },
+     "other_weights": {
+      "as frozen": -38.5,
+      "equal crash weights": -52.4,
+      "only the fall matters more": -13.3,
+      "ignore trading difficulty": -23.1,
+      "interference costs half": -35.4,
+      "interference costs double": -44.7
+     }
+    },
+    "ban only": {
+     "rule": {
+      "ban_fall_bps": 1000,
+      "window": 200,
+      "ban_length": 1000
+     },
+     "in_words": "ban shorts 1000 ticks after a 10.0% fall (falls measured over 200 ticks)",
+     "score": 28.13,
+     "interval": [
+      26.39,
+      29.88
+     ],
+     "better_than_no_rule_pct": 74.2,
+     "by_crash": {
+      "NONE": {
+       "score": -1.7,
+       "overshoot_pct": 1.37,
+       "recovery_ticks": 8.4,
+       "spread_pct": 0.079,
+       "interference_pct": 0.09
+      },
+      "GIANT_SELLER": {
+       "score": 36.3,
+       "overshoot_pct": 13.96,
+       "recovery_ticks": 21.1,
+       "spread_pct": 0.107,
+       "interference_pct": 0.33
+      },
+      "RUMOUR": {
+       "score": 32.6,
+       "overshoot_pct": 11.94,
+       "recovery_ticks": 25.6,
+       "spread_pct": 0.119,
+       "interference_pct": 0.61
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 25.7,
+       "overshoot_pct": 21.9,
+       "recovery_ticks": 5.8,
+       "spread_pct": 0.141,
+       "interference_pct": 4.71
+      },
+      "BAD_NEWS": {
+       "score": 23.6,
+       "overshoot_pct": 9.77,
+       "recovery_ticks": 35.5,
+       "spread_pct": 0.106,
+       "interference_pct": 1.06
+      }
+     },
+     "other_weights": {
+      "as frozen": 28.1,
+      "equal crash weights": 26.9,
+      "only the fall matters more": 30.3,
+      "ignore trading difficulty": 29.4,
+      "interference costs half": 28.8,
+      "interference costs double": 26.8
+     }
+    },
+    "halt and ban": {
+     "rule": {
+      "halt_fall_bps": 700,
+      "window": 200,
+      "halt_length": 77,
+      "max_halts": 2,
+      "ban_fall_bps": 1000,
+      "ban_length": 1000
+     },
+     "in_words": "halt 77 ticks after a 7.0% fall, up to 2x; ban shorts 1000 ticks after a 10.0% fall (falls measured over 200 ticks)",
+     "score": -22.62,
+     "interval": [
+      -25.82,
+      -19.68
+     ],
+     "better_than_no_rule_pct": 22.3,
+     "by_crash": {
+      "NONE": {
+       "score": -10.4,
+       "overshoot_pct": 1.48,
+       "recovery_ticks": 7.4,
+       "spread_pct": 0.092,
+       "interference_pct": 0.7
+      },
+      "GIANT_SELLER": {
+       "score": -10.9,
+       "overshoot_pct": 16.39,
+       "recovery_ticks": 39.4,
+       "spread_pct": 0.262,
+       "interference_pct": 8.04
+      },
+      "RUMOUR": {
+       "score": -13.6,
+       "overshoot_pct": 11.75,
+       "recovery_ticks": 47.4,
+       "spread_pct": 0.277,
+       "interference_pct": 8.06
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 0.2,
+       "overshoot_pct": 21.92,
+       "recovery_ticks": 6.1,
+       "spread_pct": 0.291,
+       "interference_pct": 12.33
+      },
+      "BAD_NEWS": {
+       "score": -77.1,
+       "overshoot_pct": 11.84,
+       "recovery_ticks": 104.6,
+       "spread_pct": 0.266,
+       "interference_pct": 8.71
+      }
+     },
+     "other_weights": {
+      "as frozen": -22.6,
+      "equal crash weights": -37.0,
+      "only the fall matters more": 3.3,
+      "ignore trading difficulty": -7.7,
+      "interference costs half": -18.9,
+      "interference costs double": -30.1
+     }
+    },
+    "AI optimiser": {
+     "rule": {
+      "window": 122,
+      "halt_length": 58,
+      "max_halts": 4,
+      "ban_length": 1000,
+      "ban_fall_bps": 238
+     },
+     "in_words": "ban shorts 1000 ticks after a 2.4% fall (falls measured over 122 ticks)",
+     "score": 25.84,
+     "interval": [
+      23.89,
+      27.77
+     ],
+     "better_than_no_rule_pct": 72.3,
+     "by_crash": {
+      "NONE": {
+       "score": -3.8,
+       "overshoot_pct": 1.23,
+       "recovery_ticks": 9.4,
+       "spread_pct": 0.079,
+       "interference_pct": 0.11
+      },
+      "GIANT_SELLER": {
+       "score": 31.7,
+       "overshoot_pct": 12.89,
+       "recovery_ticks": 30.8,
+       "spread_pct": 0.104,
+       "interference_pct": 0.34
+      },
+      "RUMOUR": {
+       "score": 29.9,
+       "overshoot_pct": 9.72,
+       "recovery_ticks": 37.1,
+       "spread_pct": 0.11,
+       "interference_pct": 0.58
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 25.7,
+       "overshoot_pct": 21.9,
+       "recovery_ticks": 6.0,
+       "spread_pct": 0.141,
+       "interference_pct": 4.67
+      },
+      "BAD_NEWS": {
+       "score": 21.7,
+       "overshoot_pct": 9.82,
+       "recovery_ticks": 37.1,
+       "spread_pct": 0.108,
+       "interference_pct": 1.21
+      }
+     },
+     "other_weights": {
+      "as frozen": 25.8,
+      "equal crash weights": 22.6,
+      "only the fall matters more": 31.7,
+      "ignore trading difficulty": 25.9,
+      "interference costs half": 26.5,
+      "interference costs double": 24.5
+     }
+    },
+    "random search": {
+     "rule": {
+      "window": 192,
+      "halt_length": 128,
+      "max_halts": 3,
+      "ban_length": 596,
+      "ban_fall_bps": 766
+     },
+     "in_words": "ban shorts 596 ticks after a 7.7% fall (falls measured over 192 ticks)",
+     "score": 28.68,
+     "interval": [
+      26.96,
+      30.43
+     ],
+     "better_than_no_rule_pct": 74.9,
+     "by_crash": {
+      "NONE": {
+       "score": -0.1,
+       "overshoot_pct": 1.31,
+       "recovery_ticks": 8.2,
+       "spread_pct": 0.079,
+       "interference_pct": 0.08
+      },
+      "GIANT_SELLER": {
+       "score": 35.6,
+       "overshoot_pct": 13.66,
+       "recovery_ticks": 23.0,
+       "spread_pct": 0.107,
+       "interference_pct": 0.28
+      },
+      "RUMOUR": {
+       "score": 34.7,
+       "overshoot_pct": 11.56,
+       "recovery_ticks": 24.8,
+       "spread_pct": 0.116,
+       "interference_pct": 0.45
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 27.1,
+       "overshoot_pct": 21.8,
+       "recovery_ticks": 5.6,
+       "spread_pct": 0.142,
+       "interference_pct": 3.21
+      },
+      "BAD_NEWS": {
+       "score": 22.6,
+       "overshoot_pct": 9.71,
+       "recovery_ticks": 37.1,
+       "spread_pct": 0.106,
+       "interference_pct": 0.74
+      }
+     },
+     "other_weights": {
+      "as frozen": 28.7,
+      "equal crash weights": 27.2,
+      "only the fall matters more": 31.4,
+      "ignore trading difficulty": 29.9,
+      "interference costs half": 29.1,
+      "interference costs double": 27.7
+     }
+    },
+    "AI without its halt": {
+     "rule": {
+      "window": 122,
+      "halt_length": 58,
+      "max_halts": 4,
+      "ban_length": 1000,
+      "ban_fall_bps": 238
+     },
+     "in_words": "ban shorts 1000 ticks after a 2.4% fall (falls measured over 122 ticks)",
+     "score": 25.84,
+     "interval": [
+      23.84,
+      27.77
+     ],
+     "better_than_no_rule_pct": 72.3,
+     "by_crash": {
+      "NONE": {
+       "score": -3.8,
+       "overshoot_pct": 1.23,
+       "recovery_ticks": 9.4,
+       "spread_pct": 0.079,
+       "interference_pct": 0.11
+      },
+      "GIANT_SELLER": {
+       "score": 31.7,
+       "overshoot_pct": 12.89,
+       "recovery_ticks": 30.8,
+       "spread_pct": 0.104,
+       "interference_pct": 0.34
+      },
+      "RUMOUR": {
+       "score": 29.9,
+       "overshoot_pct": 9.72,
+       "recovery_ticks": 37.1,
+       "spread_pct": 0.11,
+       "interference_pct": 0.58
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 25.7,
+       "overshoot_pct": 21.9,
+       "recovery_ticks": 6.0,
+       "spread_pct": 0.141,
+       "interference_pct": 4.67
+      },
+      "BAD_NEWS": {
+       "score": 21.7,
+       "overshoot_pct": 9.82,
+       "recovery_ticks": 37.1,
+       "spread_pct": 0.108,
+       "interference_pct": 1.21
+      }
+     },
+     "other_weights": {
+      "as frozen": 25.8,
+      "equal crash weights": 22.6,
+      "only the fall matters more": 31.7,
+      "ignore trading difficulty": 25.9,
+      "interference costs half": 26.5,
+      "interference costs double": 24.5
+     }
+    },
+    "AI without its ban": {
+     "rule": {
+      "window": 122,
+      "halt_length": 58,
+      "max_halts": 4,
+      "ban_length": 1000
+     },
+     "in_words": "no rule",
+     "score": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ],
+     "better_than_no_rule_pct": 0.0,
+     "by_crash": {
+      "NONE": {
+       "score": 0.0,
+       "overshoot_pct": 1.54,
+       "recovery_ticks": 7.5,
+       "spread_pct": 0.08,
+       "interference_pct": 0.0
+      },
+      "GIANT_SELLER": {
+       "score": 0.0,
+       "overshoot_pct": 22.78,
+       "recovery_ticks": 32.2,
+       "spread_pct": 0.162,
+       "interference_pct": 0.0
+      },
+      "RUMOUR": {
+       "score": 0.0,
+       "overshoot_pct": 18.18,
+       "recovery_ticks": 39.8,
+       "spread_pct": 0.164,
+       "interference_pct": 0.0
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 0.0,
+       "overshoot_pct": 30.69,
+       "recovery_ticks": 11.8,
+       "spread_pct": 0.184,
+       "interference_pct": 0.0
+      },
+      "BAD_NEWS": {
+       "score": 0.0,
+       "overshoot_pct": 14.86,
+       "recovery_ticks": 39.3,
+       "spread_pct": 0.153,
+       "interference_pct": 0.0
+      }
+     },
+     "other_weights": {
+      "as frozen": 0.0,
+      "equal crash weights": 0.0,
+      "only the fall matters more": 0.0,
+      "ignore trading difficulty": 0.0,
+      "interference costs half": 0.0,
+      "interference costs double": 0.0
+     }
+    },
+    "never allow shorts": {
+     "rule": {
+      "ban_always": true
+     },
+     "in_words": "never allow short selling",
+     "score": 24.73,
+     "interval": [
+      22.72,
+      26.69
+     ],
+     "better_than_no_rule_pct": 70.6,
+     "by_crash": {
+      "NONE": {
+       "score": -19.5,
+       "overshoot_pct": 1.16,
+       "recovery_ticks": 11.1,
+       "spread_pct": 0.079,
+       "interference_pct": 2.64
+      },
+      "GIANT_SELLER": {
+       "score": 34.2,
+       "overshoot_pct": 12.74,
+       "recovery_ticks": 28.0,
+       "spread_pct": 0.103,
+       "interference_pct": 0.6
+      },
+      "RUMOUR": {
+       "score": 30.3,
+       "overshoot_pct": 9.96,
+       "recovery_ticks": 35.7,
+       "spread_pct": 0.11,
+       "interference_pct": 0.92
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": 24.0,
+       "overshoot_pct": 21.8,
+       "recovery_ticks": 6.2,
+       "spread_pct": 0.142,
+       "interference_pct": 6.77
+      },
+      "BAD_NEWS": {
+       "score": 18.9,
+       "overshoot_pct": 9.81,
+       "recovery_ticks": 39.8,
+       "spread_pct": 0.106,
+       "interference_pct": 1.8
+      }
+     },
+     "other_weights": {
+      "as frozen": 24.7,
+      "equal crash weights": 21.5,
+      "only the fall matters more": 30.6,
+      "ignore trading difficulty": 24.7,
+      "interference costs half": 26.0,
+      "interference costs double": 22.2
+     }
+    },
+    "market shut all day": {
+     "rule": {
+      "halt_always": true
+     },
+     "in_words": "market shut all day",
+     "score": -621.93,
+     "interval": [
+      -640.08,
+      -604.34
+     ],
+     "better_than_no_rule_pct": 0.0,
+     "by_crash": {
+      "NONE": {
+       "score": -1645.6,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "GIANT_SELLER": {
+       "score": -255.0,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "RUMOUR": {
+       "score": -271.6,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "LIQUIDITY_VANISHES": {
+       "score": -236.3,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 0.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      },
+      "BAD_NEWS": {
+       "score": -1669.2,
+       "overshoot_pct": 0.0,
+       "recovery_ticks": 1500.0,
+       "spread_pct": 2.0,
+       "interference_pct": 100.0
+      }
+     },
+     "other_weights": {
+      "as frozen": -621.9,
+      "equal crash weights": -830.0,
+      "only the fall matters more": -248.0,
+      "ignore trading difficulty": -380.8,
+      "interference costs half": -572.3,
+      "interference costs double": -721.2
+     }
+    }
+   },
+   "ai_versus": {
+    "halt only": {
+     "ai_ahead_by": 64.31,
+     "interval": [
+      61.63,
+      67.06
+     ]
+    },
+    "ban only": {
+     "ai_ahead_by": -2.29,
+     "interval": [
+      -3.72,
+      -0.95
+     ]
+    },
+    "halt and ban": {
+     "ai_ahead_by": 48.47,
+     "interval": [
+      46.4,
+      50.44
+     ]
+    },
+    "random search": {
+     "ai_ahead_by": -2.83,
+     "interval": [
+      -4.18,
+      -1.52
+     ]
+    },
+    "never allow shorts": {
+     "ai_ahead_by": 1.11,
+     "interval": [
+      -0.27,
+      2.4
+     ]
+    },
+    "AI without its halt": {
+     "ai_ahead_by": 0.0,
+     "interval": [
+      0.0,
+      0.0
+     ]
+    },
+    "AI without its ban": {
+     "ai_ahead_by": 25.84,
+     "interval": [
+      23.46,
+      28.25
+     ]
+    }
+   }
+  }
+ },
+ "other_worlds": {
+  "sessions_per_rule": 300,
+  "worlds": {
+   "as assumed": {
+    "halt only": {
+     "score": -46.0,
+     "interval": [
+      -52.02,
+      -40.33
+     ]
+    },
+    "ban only": {
+     "score": 25.8,
+     "interval": [
+      22.72,
+      28.67
+     ]
+    },
+    "AI optimiser": {
+     "score": 25.4,
+     "interval": [
+      21.13,
+      29.23
+     ]
+    },
+    "random search": {
+     "score": 26.2,
+     "interval": [
+      23.02,
+      29.28
+     ]
+    },
+    "never allow shorts": {
+     "score": 23.8,
+     "interval": [
+      19.87,
+      27.51
+     ]
+    }
+   },
+   "more trend followers": {
+    "halt only": {
+     "score": -19.4,
+     "interval": [
+      -24.33,
+      -14.63
+     ]
+    },
+    "ban only": {
+     "score": 44.5,
+     "interval": [
+      42.31,
+      46.87
+     ]
+    },
+    "AI optimiser": {
+     "score": 45.3,
+     "interval": [
+      43.08,
+      47.49
+     ]
+    },
+    "random search": {
+     "score": 44.7,
+     "interval": [
+      42.39,
+      46.95
+     ]
+    },
+    "never allow shorts": {
+     "score": 43.3,
+     "interval": [
+      40.88,
+      45.71
+     ]
+    }
+   },
+   "fewer trend followers": {
+    "halt only": {
+     "score": -59.5,
+     "interval": [
+      -65.92,
+      -53.8
+     ]
+    },
+    "ban only": {
+     "score": 11.8,
+     "interval": [
+      7.71,
+      15.6
+     ]
+    },
+    "AI optimiser": {
+     "score": 10.5,
+     "interval": [
+      5.09,
+      15.51
+     ]
+    },
+    "random search": {
+     "score": 14.8,
+     "interval": [
+      10.94,
+      18.35
+     ]
+    },
+    "never allow shorts": {
+     "score": 8.6,
+     "interval": [
+      3.35,
+      13.1
+     ]
+    }
+   },
+   "more value investors": {
+    "halt only": {
+     "score": -67.0,
+     "interval": [
+      -72.74,
+      -61.47
+     ]
+    },
+    "ban only": {
+     "score": 9.9,
+     "interval": [
+      6.97,
+      12.73
+     ]
+    },
+    "AI optimiser": {
+     "score": 13.4,
+     "interval": [
+      10.42,
+      16.25
+     ]
+    },
+    "random search": {
+     "score": 12.6,
+     "interval": [
+      9.61,
+      15.43
+     ]
+    },
+    "never allow shorts": {
+     "score": 9.1,
+     "interval": [
+      6.09,
+      12.02
+     ]
+    }
+   },
+   "fewer value investors": {
+    "halt only": {
+     "score": -10.3,
+     "interval": [
+      -13.48,
+      -7.25
+     ]
+    },
+    "ban only": {
+     "score": 38.5,
+     "interval": [
+      34.98,
+      41.69
+     ]
+    },
+    "AI optimiser": {
+     "score": 40.1,
+     "interval": [
+      37.12,
+      43.02
+     ]
+    },
+    "random search": {
+     "score": 38.6,
+     "interval": [
+      35.31,
+      41.55
+     ]
+    },
+    "never allow shorts": {
+     "score": 39.7,
+     "interval": [
+      36.42,
+      42.6
+     ]
+    }
+   },
+   "more short sellers": {
+    "halt only": {
+     "score": -17.3,
+     "interval": [
+      -21.89,
+      -12.96
+     ]
+    },
+    "ban only": {
+     "score": 64.6,
+     "interval": [
+      62.94,
+      66.3
+     ]
+    },
+    "AI optimiser": {
+     "score": 64.1,
+     "interval": [
+      62.32,
+      65.72
+     ]
+    },
+    "random search": {
+     "score": 64.8,
+     "interval": [
+      63.09,
+      66.4
+     ]
+    },
+    "never allow shorts": {
+     "score": 63.3,
+     "interval": [
+      61.46,
+      65.03
+     ]
+    }
+   },
+   "more market makers": {
+    "halt only": {
+     "score": -35.8,
+     "interval": [
+      -41.43,
+      -30.32
+     ]
+    },
+    "ban only": {
+     "score": 29.6,
+     "interval": [
+      26.13,
+      33.12
+     ]
+    },
+    "AI optimiser": {
+     "score": 25.7,
+     "interval": [
+      21.39,
+      29.55
+     ]
+    },
+    "random search": {
+     "score": 30.8,
+     "interval": [
+      27.28,
+      34.13
+     ]
+    },
+    "never allow shorts": {
+     "score": 26.1,
+     "interval": [
+      22.28,
+      30.03
+     ]
+    }
+   },
+   "panic sells more": {
+    "halt only": {
+     "score": -42.1,
+     "interval": [
+      -48.63,
+      -35.88
+     ]
+    },
+    "ban only": {
+     "score": 30.3,
+     "interval": [
+      27.29,
+      33.17
+     ]
+    },
+    "AI optimiser": {
+     "score": 28.7,
+     "interval": [
+      24.61,
+      32.29
+     ]
+    },
+    "random search": {
+     "score": 31.5,
+     "interval": [
+      28.53,
+      34.4
+     ]
+    },
+    "never allow shorts": {
+     "score": 29.2,
+     "interval": [
+      25.84,
+      32.44
+     ]
+    }
+   },
+   "panic sells less": {
+    "halt only": {
+     "score": -40.1,
+     "interval": [
+      -45.47,
+      -35.06
+     ]
+    },
+    "ban only": {
+     "score": 19.6,
+     "interval": [
+      16.5,
+      22.63
+     ]
+    },
+    "AI optimiser": {
+     "score": 17.3,
+     "interval": [
+      13.1,
+      21.22
+     ]
+    },
+    "random search": {
+     "score": 19.0,
+     "interval": [
+      15.79,
+      22.16
+     ]
+    },
+    "never allow shorts": {
+     "score": 15.7,
+     "interval": [
+      12.21,
+      19.19
+     ]
+    }
+   },
+   "halts wipe memory": {
+    "halt only": {
+     "score": -22.8,
+     "interval": [
+      -28.96,
+      -17.16
+     ]
+    },
+    "ban only": {
+     "score": 25.8,
+     "interval": [
+      22.76,
+      28.7
+     ]
+    },
+    "AI optimiser": {
+     "score": 25.4,
+     "interval": [
+      21.03,
+      29.21
+     ]
+    },
+    "random search": {
+     "score": 26.2,
+     "interval": [
+      22.98,
+      29.24
+     ]
+    },
+    "never allow shorts": {
+     "score": 23.8,
+     "interval": [
+      19.94,
+      27.44
+     ]
+    }
+   }
+  }
+ },
+ "wrong_assumption": {
+  "FADES": {
+   "FADES": 26.5,
+   "SAME": 26.5,
+   "GROWS": 26.5
+  },
+  "SAME": {
+   "FADES": 26.3,
+   "SAME": 26.3,
+   "GROWS": 26.3
+  },
+  "GROWS": {
+   "FADES": 25.8,
+   "SAME": 25.8,
+   "GROWS": 25.8
+  }
+ }
+}

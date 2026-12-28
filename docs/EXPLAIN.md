@@ -201,3 +201,60 @@ npm --prefix web run dev
 Then open http://localhost:5173. For the tests: `npm --prefix web test` and `npm --prefix web run e2e`.
 
 If you change the C++, rebuild the browser engine with `cmake --preset wasm && cmake --build --preset wasm`. The built files in `web/src/engine` are saved in git, so the website can be deployed without Emscripten.
+
+## M3: scoring, the AI and the results
+
+### How a rule gets its score
+
+We measure four things in every session:
+
+| Measure | In plain words | Weight |
+|---|---|---|
+| Overshoot | How far the price fell below what the company is worth | 0.5 |
+| Recovery | How long the price stayed badly wrong | 0.25 |
+| Trading difficulty | The gap between the best buyer and the best seller | 0.25 |
+| Interference | How much trading the rule stopped | 1 |
+
+The first three have different units, so we divide each by its usual size with no rule. Then 1 always means "as bad as usual". Added up with their weights, they give a **cost**, and:
+
+`score = 100 x (1 - cost with the rule / cost with no rule)`
+
+**The trap:** if you shut the market all day, the price cannot fall. A bad score would call that perfect. Ours gives it -622.
+
+### Why we froze the score first
+
+If you can change the marking scheme after seeing the answers, you can make anyone win. So the weights were saved in git before the optimiser existed.
+
+### How the AI searches
+
+**CMA-ES** works a bit like breeding plants. Try a group of rules, keep the better ones, make new ones near them, and repeat. It is not a neural network.
+
+**Random search** just guesses. It had the same number of tries: 150, three times over.
+
+### Three separate sets of crashes
+
+- **Training:** practice questions. The searches learn here.
+- **Validation:** a mock exam. It picks the best of three runs.
+- **Test:** the real exam, used for one final experiment only.
+
+### How sure are we?
+
+A different set of 1,000 sessions would give a slightly different score. To see how different, we redraw 1,000 sessions from our own results, with repeats allowed, and score them again. We do that 5,000 times. The middle 95% of those scores is the **confidence interval**. This is called the **bootstrap**.
+
+### What we found
+
+Halts did more harm than good, short bans helped, and the AI did not beat random guessing. The full story, with its limits, is in `docs/FINDINGS.md`.
+
+### Another mistake we caught
+
+During a halt, traders saw a flat price for many ticks. When trading reopened, they had "forgotten" the crash. That made halts look better, for a reason we never meant to include. Now they remember, and we test the old version as a separate "world". The halt still scores below 0 there.
+
+### Run it yourself
+
+```bash
+cmake --preset python && cmake --build --preset python
+.venv/bin/python -m pytest research/tests
+.venv/bin/python research/optimise.py
+```
+
+The search takes about 45 minutes on an M2 MacBook. The final experiment has already been run, so `research/experiment.py` will refuse to run again.
