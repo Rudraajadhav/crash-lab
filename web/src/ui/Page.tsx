@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
 import css from './Page.module.css';
 
-export type PageName = 'leaderboard';
+export type PageName = 'findings' | 'method' | 'leaderboard';
 
 export const PAGES: Record<PageName, string> = {
+  findings: 'Findings',
+  method: 'Method',
   leaderboard: 'Leaderboard',
 };
 
@@ -30,5 +32,15 @@ export function Page({ name, children }: { name: PageName; children: ReactNode }
         {children}
       </main>
     </div>
+  );
+}
+
+/** A heading with its text beside it, or below it on a phone. */
+export function Section({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <section className={css.section}>
+      <h2>{title}</h2>
+      <div>{children}</div>
+    </section>
   );
 }

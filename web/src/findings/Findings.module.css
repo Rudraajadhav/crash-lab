@@ -1,0 +1,174 @@
+.title {
+  max-width: 17em !important; /* a whole sentence, so it needs a longer line */
+  font-size: clamp(34px, 4.9vw, 80px) !important;
+}
+
+.choose {
+  display: grid;
+  grid-template-columns: minmax(0, 24em) minmax(0, 1fr);
+  align-items: center;
+  gap: 8px 28px;
+  margin-top: 24px;
+}
+
+.choose label {
+  grid-column: 1 / -1;
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.choose select {
+  width: 100%;
+  height: 60px;
+  padding: 0 44px 0 14px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  appearance: none;
+  background: #e6e9e8 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 10'%3E%3Cpath d='M0 0h16L8 10z' fill='%2316181a'/%3E%3C/svg%3E") right 18px center / 16px no-repeat;
+  color: var(--ink);
+  font: 700 20px / 1.2 var(--text);
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.choose select:focus-visible {
+  outline: 3px solid var(--buyers);
+  outline-offset: 3px;
+}
+
+.choose p {
+  min-height: 3em; /* so the chart does not jump when the note changes */
+  margin: 0;
+}
+
+.chart {
+  margin-top: 20px;
+}
+
+.head,
+.row {
+  display: grid;
+  grid-template-columns: minmax(0, 23em) 150px minmax(0, 1fr);
+  align-items: center;
+  column-gap: 24px;
+  font-size: 16px !important;
+}
+
+.head {
+  padding-bottom: 6px;
+}
+
+.head > * {
+  grid-column: 3;
+}
+
+.chart ul {
+  padding: 0;
+  border-top: 3px solid var(--ink);
+  list-style: none;
+}
+
+.row {
+  max-width: none !important;
+  padding: 12px 0;
+  overflow: hidden;
+  border-bottom: 2px solid var(--ink);
+  line-height: 1.35 !important;
+}
+
+.rule strong {
+  display: block;
+  font-size: 20px;
+}
+
+.number {
+  font: 600 26px / 1.1 var(--measured);
+}
+
+.number small {
+  display: block;
+  margin-top: 4px;
+  font: 500 12px / 1 var(--measured);
+  white-space: nowrap;
+}
+
+.falls {
+  margin-top: 28px;
+  border-collapse: collapse;
+  font-size: 18px;
+}
+
+.falls caption {
+  padding-bottom: 10px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.falls th,
+.falls td {
+  padding: 10px 28px 10px 0;
+  border-bottom: 2px solid var(--ink);
+  text-align: left;
+}
+
+.falls thead th {
+  border-bottom-width: 3px;
+}
+
+.falls tbody th {
+  font-weight: 500;
+}
+
+.falls td {
+  font: 600 18px / 1 var(--measured);
+}
+
+@media (max-width: 719px) {
+  .choose {
+    display: block;
+  }
+
+  .choose select {
+    margin: 8px 0 12px;
+    font-size: 18px;
+  }
+
+  .choose p {
+    min-height: 7.5em;
+  }
+
+  .head,
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 10px;
+  }
+
+  .head > *,
+  .row > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .number {
+    font-size: 22px;
+    text-align: right;
+  }
+
+  .number small {
+    font-size: 11px;
+  }
+
+  .falls {
+    width: 100%;
+    font-size: 16px;
+  }
+
+  .falls th,
+  .falls td {
+    padding-right: 8px;
+  }
+
+  .falls td {
+    font-size: 15px;
+  }
+}

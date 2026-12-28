@@ -47,6 +47,8 @@ The numbers live in `engine/include/crashlab/config.hpp`, or in `engine/src/mark
 | 25 | After a halt, the rule measures falls from the reopening price | Otherwise the old fall would set off another halt at once |
 | 26 | A short ban applies to everyone, market makers included. Existing short positions may stay | Real bans often exempt market makers |
 | 27 | Halts and bans measure the fall over the same number of ticks | The PRD lists one "measured over" control |
+| 50 | A short ban can switch on again, any number of times. Halts have a maximum | The PRD lists a maximum for halts only. It lets a short ban cover a long crash |
+| 51 | When a ban starts, we cancel any sell order that was bigger than the shares held **when it was placed** | A small mistake, found on 28 December after the results were published. If part of the order had already sold, a legal order may be cancelled. On 1,000 training sessions the fix moved the AI's score from 26.6295 to 26.6292, so we kept the engine that made the published results |
 
 ## Scoring and comparison (M3)
 
@@ -73,6 +75,33 @@ The landing page is for showing, not measuring. **No result on the findings page
 | 30 | "Panic spreads" marks the first tick when over 2% of traders are panicking | A line we chose. If it is never crossed, the page says there was no wider panic |
 | 31 | "The floor vanishes" marks the first tick when buyers within 2% of the price want under a quarter of the normal number of shares | Also a line we chose |
 | 32 | The picture stops at the lowest point, not at the end | That is where the hole can be seen. The price does usually recover afterwards |
+
+## The regulator's desk and the verdict (M4)
+
+| # | Assumption | Why it matters |
+|---|---|---|
+| 42 | The website's 20 tests use their own seeds, 400,000 to 400,019 | They are the first 20 of a new block, not hand-picked. The experiments never used them |
+| 43 | Four of the 20 are calm days, so the button says "Run 20 crash tests", not the PRD's "Run 20 crashes" | The experiments use the same mix. Without calm days, a rule that disturbs a normal market would look free |
+| 44 | Twenty tests is a small sample | The AI's rule scored 19.5 here and 26.3 on the experiment's 1,000. In 25 other groups of 20 training sessions it scored from 11.7 to 36.1. The verdict says luck can decide a close result |
+| 45 | The desk replays the landing page's crash, which is bigger than the giant-seller crash in the tests (see 29) | A rule that looks good on the desk can still score badly. The score comes only from the 20 tests |
+| 46 | A crash on the landing page and the desk is watched for 170 trading ticks. Halted ticks do not count | Otherwise a long halt could hide the fall by running out the clock |
+| 47 | The main score assumes fear stays the same during a halt | If the rule can halt trading, the verdict also shows the score if fear fades or grows |
+| 48 | Falls are set in half percents, and lengths in steps of 5 ticks (20 for the ban) | Easier to use. The AI could choose finer values, such as 2.01% and 274 ticks |
+| 49 | The small pictures show ticks 440 to 1,240 of 2,000 | That is where the crash is. The score uses the whole session |
+
+## Leaderboard (M5)
+
+| # | Assumption | Why, or what it affects |
+|---|---|---|
+| 52 | The official score uses 1,000 private sessions, 200 of each kind | The 20 public tests can be learned or faked. 1,000 matches the experiment |
+| 53 | The private seeds are kept secret but do not change | Every entry must face the same crashes. Someone who sends many rules could slowly learn a little about them. The entry limits slow this down |
+| 54 | The AI's rule and the random search rule are entered on the leaderboard too | They then face the same private crashes as visitors. Their scores there will differ from the published findings |
+| 55 | Limits: 5 tries an hour for each visitor and 200 entries a day for the whole site | The visitor limit relies on an internet address that a determined person could disguise. The daily limit is the backstop, but one person could use it up |
+| 56 | We store a scrambled code of the internet address that changes each day, and delete it after about a day | Enough to count tries, without keeping the address |
+| 57 | Nicknames use Latin letters only, and the word filter is English | Simple to check, but unfair to some names and not perfect. Bad entries can be hidden by hand |
+| 58 | A nickname does not prove who someone is | There are no accounts, and we collect no email addresses |
+| 59 | Official scores arrive in batches, about every 6 hours | GitHub can start scheduled jobs late, and may stop them after 60 days without activity in the project |
+| 60 | Scores belong to engine version 1 | If the engine changes, old scores cannot be compared with new ones |
 
 ## Known weaknesses
 

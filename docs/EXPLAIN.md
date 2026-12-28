@@ -258,3 +258,111 @@ cmake --preset python && cmake --build --preset python
 ```
 
 The search takes about 45 minutes on an M2 MacBook. The final experiment has already been run, so `research/experiment.py` will refuse to run again.
+
+## M4: the regulator's desk and the verdict
+
+### What the visitor does
+
+1. **Crash** the market.
+2. **Set a rule** with six controls. Each change replays the same crash with that rule.
+3. **Run 20 crash tests.** Each picture shows the price with the rule (thick) and without it (thin).
+4. **Read the verdict:** a score beside the AI's, the best test and the worst test.
+
+### Why replay the same crash?
+
+If we changed the rule *and* the crash, we could not tell which one made the difference. Same seed, same crash, so only the rule has changed.
+
+### Why is a good preview not a good score?
+
+The preview is one crash. A rule can suit that crash and fail on others. For example, with seed 4 on a computer, this rule cut the fall from 36% to 15%:
+
+> Stop trading for 50 ticks after a 7% fall within 50 ticks, up to 2 times. Ban short selling for 200 ticks after a 5% fall within 50 ticks.
+
+On the 20 tests it was better in 8, worse in 8 and the same in 4. Its score was −14.2. A great preview told us very little. Judging a rule on the one example you tuned it on is called **overfitting**.
+
+But 20 tests can mislead too. Over 1,000 training sessions, the same rule scored −1.8, so it is close to having no rule. Most of that −14.2 was bad luck.
+
+### How can 8 better and 8 worse give a minus score?
+
+The score adds up *how much* better or worse, not how many times. In this case the bad tests cost more than the good ones saved.
+
+### Is the browser's score the real one?
+
+Yes. The C++ that scored the experiments also runs in the browser, through WebAssembly. A test checks that the browser gives the same score as Python.
+
+It is still only 20 tests. The AI's rule scores 19.5 on these and 26.3 on the experiment's 1,000. A small sample moves around more.
+
+### How it fits together
+
+```
+App.tsx       which screen is showing, and the Back button
+  |-- floor/    the landing crash (M2)
+  |-- desk/     the six controls and the replay
+  |-- trials/   the 20 tests and the score
+  +-- verdict/  the result and the share image
+bench/        a second worker, which runs whole crashes on the C++ engine
+rules/        what each control means, and a rule in plain words
+```
+
+### A mistake we caught
+
+The landing page and the desk watched the crash for different lengths of time. In a few crashes they found different lowest points, so the two screens could disagree. Now both watch for 170 ticks, and a test checks 40 crashes.
+
+We also found that the Back button could show an old score beside a new rule. The score and its rule are now stored together, so they cannot be mixed up.
+
+### Run it yourself
+
+```bash
+npm --prefix web run dev
+```
+
+Open http://localhost:5173/?seed=4 to try the example above on a computer. Your fall may differ slightly, because the crash starts when you press the button. The 20 tests are always the same.
+
+## M5: the leaderboard, findings and method pages
+
+The leaderboard is built and tested on this Mac, but it is **not live yet**.
+
+### What happens when you enter a rule
+
+1. Your browser sends a nickname, the rule and your score on the 20 public tests.
+2. A small server function checks them. It rejects impossible rules, rude names and too many tries.
+3. The database saves the entry as "waiting".
+4. About every six hours, a job on GitHub scores waiting rules on 1,000 private crashes.
+5. Only that official score is ranked.
+
+### Why not trust the browser's score?
+
+The browser belongs to the visitor. Anyone can open its tools and send "score: 100". So we treat it as a claim and work out the real score ourselves. The rule is all we need, because the same rule and seeds always give the same score.
+
+### Why are the official crashes private?
+
+If you know the exam questions, you can memorise the answers. Someone could tune a rule to the 20 public crashes until it looked brilliant. That is **overfitting** again. Private crashes test whether the rule works in general.
+
+### Two keys
+
+- The **publishable key** is in the website. Everyone can see it, and that is fine. The database only lets it read a few columns of the leaderboard.
+- The **secret key** can change anything. It lives only in secrets on the server and on GitHub, never in the site or in git.
+
+The rule "this key can read only these rows" is called **row level security**. The database enforces it, so a bug in the website cannot get around it.
+
+### How we limit spam without storing addresses
+
+The server mixes your internet address with a secret and the date, then scrambles it. The same visitor gets the same code all day, so we can count their tries. We cannot read the address back from the code without the secret. This is a **keyed hash**.
+
+### The findings page
+
+You can change one assumption and watch the scores move. All 17 versions come straight from `research/results.json`, so no score is typed in by hand. Tests check the claims in the text too. If a halt scored above 0 in any version, a test would fail.
+
+### Mistakes we caught
+
+- We removed each database protection on purpose to see if a test noticed. One did not get noticed, so we added a test for it.
+- The page first said every ban scored above 0. That was wrong for "halt and ban" together. Now it says rules that **only** ban short selling did.
+- The page rounded 0.95 to 0.9, but the findings said 1.0. Computers store 0.95 as slightly less than 0.95. Both now round the same way.
+
+### Run it yourself
+
+```bash
+npm --prefix web run dev
+```
+
+Open http://localhost:5173/#findings. Without a database, the leaderboard says it is not open yet.

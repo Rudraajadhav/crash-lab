@@ -5,6 +5,8 @@ const here = import.meta.dirname;
 
 export default defineConfig({
   plugins: [react()],
+  // The findings page reads research/results.json, one folder up.
+  server: { fs: { allow: ['..'] } },
   worker: { format: 'es' },
   test: {
     include: ['src/**/*.test.ts', '../supabase/tests/*.test.ts'],
