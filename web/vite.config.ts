@@ -9,6 +9,8 @@ export default defineConfig({
   server: { fs: { allow: ['..'] } },
   worker: { format: 'es' },
   test: {
+    // Some tests run many whole crashes. GitHub's computers need over 5 seconds.
+    testTimeout: 60_000,
     include: ['src/**/*.test.ts', '../supabase/tests/*.test.ts'],
     // The Supabase folder has no packages of its own, so its tests borrow ours.
     alias: Object.fromEntries(['obscenity', '@electric-sql/pglite', 'vitest'].map((name) => [name, `${here}/node_modules/${name}`])),
