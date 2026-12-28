@@ -140,3 +140,64 @@ cmake --preset python && cmake --build --preset python
 .venv/bin/python -m pytest research/tests
 .venv/bin/python research/explore.py
 ```
+
+## M2: the floor
+
+### What you see
+
+Every small figure is one trader with an order waiting in the book.
+
+- **Height is price.** Sellers (red, square heads) wait above. Buyers (blue, round heads) wait below.
+- **Each row is a queue.** The front is on the left, so a wide row means many people at that price.
+- **The black line** is the price so far. It ends in the gap between the two crowds.
+
+In a crash you see the blue crowd disappear, and the line drops through the empty space. This is the same order book as M0, drawn as people.
+
+### How it fits together
+
+```
+worker.ts   runs the C++ engine, one tick at a time
+   | sends who is waiting where
+feed.ts     keeps 3 ticks ready, so drawing never has to wait
+   |
+director.ts decides how fast time passes, and what happens next
+   |-- crowd.ts        works out where each figure should stand
+   |-- painters.ts     draws the figures (WebGL, or a plain canvas)
+   |-- instruments.ts  draws the price line, tape and targets
+   +-- Floor.tsx       React: the words and buttons
+```
+
+### Why a Web Worker?
+
+A browser page does its drawing and its JavaScript on one **thread**, which is like one person doing every job. Heavy work there would freeze the page. A worker is a second person: it runs the market while the page draws.
+
+### Why isn't React drawing the crowd?
+
+React is good at things that change now and then, like buttons. The crowd has 10,000 figures changing 60 times a second. So React handles the words, and PixiJS sends the figures to the graphics card in one batch.
+
+### Ticks and frames are different
+
+The market makes 24 ticks a second (12 in slow motion). The screen refreshes about 60 times a second. Between ticks, each figure moves part of the way to its next place, so it looks smooth. Slow motion only changes how often we take a tick. The crash itself is identical.
+
+### How "Watch it again" works
+
+We do not save a video. We remember two numbers, the seed and the tick when you pressed the button, and run the market again. Because the engine is deterministic, exactly the same crash happens. A browser test checks this.
+
+### For everyone
+
+- **Keyboard:** every button works without a mouse.
+- **Reduced motion:** the page starts paused, skips the slow motion and shows the finished picture.
+- **Screen readers:** the crash is also described in a sentence.
+- **Not only colour:** buyers and sellers also differ by shape and position.
+- **No WebGL:** a plain canvas draws the same crowd.
+
+### Run it yourself
+
+```bash
+npm --prefix web install
+npm --prefix web run dev
+```
+
+Then open http://localhost:5173. For the tests: `npm --prefix web test` and `npm --prefix web run e2e`.
+
+If you change the C++, rebuild the browser engine with `cmake --preset wasm && cmake --build --preset wasm`. The built files in `web/src/engine` are saved in git, so the website can be deployed without Emscripten.

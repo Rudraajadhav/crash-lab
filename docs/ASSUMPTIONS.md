@@ -48,6 +48,18 @@ The numbers live in `engine/include/crashlab/config.hpp`, or in `engine/src/mark
 | 26 | A short ban applies to everyone, market makers included. Existing short positions may stay | Real bans often exempt market makers |
 | 27 | Halts and bans measure the fall over the same number of ticks | The PRD lists one "measured over" control |
 
+## The landing page (M2)
+
+The landing page is for showing, not measuring. **No result on the findings page may come from it.**
+
+| # | Difference from the experiments | Why |
+|---|---|---|
+| 28 | 10,000 traders on a computer and 1,500 on a phone, not 1,000 | PRD section 4. The crowd is the picture |
+| 29 | The giant holds 60% of the crowd's shares and sells over 100 ticks, not 20% over 40 | A crowd of 10,000 absorbs a small sale. With the experiment's giant, 32 of 40 test seeds had no panic. With this one, 1 of 40 did |
+| 30 | "Panic spreads" marks the first tick when over 2% of traders are panicking | A line we chose. If it is never crossed, the page says there was no wider panic |
+| 31 | "The floor vanishes" marks the first tick when buyers within 2% of the price want under a quarter of the normal number of shares | Also a line we chose |
+| 32 | The picture stops at the lowest point, not at the end | That is where the hole can be seen. The price does usually recover afterwards |
+
 ## Known weaknesses
 
 - A calm market usually moves only about 1%, and we have not yet compared it with real data. That check is in M3.
