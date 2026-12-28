@@ -1,0 +1,120 @@
+import { useEffect, useRef, useState } from 'react';
+import { Director, type ShowState } from './director';
+import css from './Floor.module.css';
+
+// The address can override these, for tests: ?seed=7&traders=1500&canvas
+function readAddress() {
+  const query = new URLSearchParams(location.search);
+  const number = (name: string, low: number, high: number) => {
+    const value = Number(query.get(name));
+    return Number.isInteger(value) && value >= low && value <= high ? value : null;
+  };
+  const phone = matchMedia('(max-width: 719px), (pointer: coarse)').matches;
+  return {
+    seed: number('seed', 1, 1_000_000) ?? 1 + Math.floor(Math.random() * 1_000_000),
+    traders: number('traders', 100, 10_000) ?? (phone ? 1_500 : 10_000),
+    plainCanvas: query.has('canvas'),
+  };
+}
+
+const opening: ShowState = { act: 'loading', paused: false, slow: false, frame: 0, verdict: '', summary: '' };
+
+export function Floor() {
+  const crowd = useRef<HTMLDivElement>(null);
+  const under = useRef<HTMLCanvasElement>(null);
+  const over = useRef<HTMLCanvasElement>(null);
+  const words = useRef<HTMLDivElement>(null);
+  const director = useRef<Director | null>(null);
+  const [state, setState] = useState(opening);
+  const [traders, setTraders] = useState(0);
+
+  useEffect(() => {
+    const address = readAddress();
+    setTraders(address.traders);
+    const show = new Director(crowd.current!, under.current!, over.current!, {
+      ...address,
+      stillness: matchMedia('(prefers-reduced-motion: reduce)').matches,
+      onChange: setState,
+      onSqueeze: (amount) => words.current?.style.setProperty('--squeeze', amount.toFixed(3)),
+    });
+    director.current = show;
+    const watcher = new ResizeObserver(() => show.resize());
+    watcher.observe(crowd.current!);
+    return () => {
+      watcher.disconnect();
+      show.close();
+    };
+  }, []);
+
+  const { act, paused, slow, frame, verdict, summary } = state;
+  const finished = act === 'after';
+
+  return (
+    <main className={css.floor} data-act={act}>
+      <div
+        className={css.picture}
+        role="img"
+        aria-label={`A live market of ${traders.toLocaleString('en-GB')} simulated traders. Height is price. Sellers wait above the current price and buyers wait below it.`}
+      >
+        <canvas ref={under} className={css.layer} />
+        <div ref={crowd} className={css.layer} />
+        <canvas ref={over} className={css.layer} />
+      </div>
+
+      <p className={css.name}>
+        <strong>Crash Lab</strong>
+        {traders.toLocaleString('en-GB')} simulated traders. It does not predict real markets and is not investment
+        advice.
+      </p>
+
+      <div ref={words} className={css.words}>
+        {finished && (
+          <p className={css.still}>
+            <span className={css.measured}>{String(frame).padStart(4, '0')}</span> The lowest point
+          </p>
+        )}
+        {finished ? (
+          <h1 className={css.verdict}>{verdict}</h1>
+        ) : (
+          <h1 className={css.headline}>
+            <span>This market</span> <span>is alive.</span> <span>Break it.</span>
+          </h1>
+        )}
+        <div aria-live="polite">{finished && <p className={css.summary}>{summary}</p>}</div>
+        {finished && <p className={css.question}>Could you have stopped it?</p>}
+
+        <div className={css.controls}>
+          {act === 'failed' ? (
+            <p className={css.summary}>The market could not start. Reload the page, or try a newer browser.</p>
+          ) : finished ? (
+            <>
+              <button className={css.primary} onClick={() => director.current?.watchAgain()}>
+                Watch it again
+              </button>
+              <button className={css.secondary} onClick={() => director.current?.newMarket()}>
+                New market
+              </button>
+            </>
+          ) : (
+            <>
+              {act !== 'crash' && (
+                <button className={css.primary} disabled={act === 'loading'} onClick={() => director.current?.crash()}>
+                  Crash it
+                </button>
+              )}
+              <button className={css.secondary} disabled={act === 'loading'} onClick={() => director.current?.togglePause()}>
+                {paused ? 'Play' : 'Pause'}
+              </button>
+              {act === 'crash' && (
+                <p className={css.counter}>
+                  <span className={css.measured}>{String(frame).padStart(4, '0')}</span>
+                  {slow ? 'Half speed' : 'Full speed'}
+                </p>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </main>
+  );
+}

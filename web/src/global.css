@@ -1,0 +1,30 @@
+:root {
+  --concrete: #d9dddc;
+  --ink: #16181a;
+  --buyers: #1746d1;
+  --sellers: #e5402a;
+  /* Reserved for the visitor's own rules (PRD section 8). Not used yet. */
+  --test-yellow: #ffc800;
+
+  --text: 'Archivo Variable', 'Arial', sans-serif;
+  --measured: 'Martian Mono Variable', 'Menlo', monospace;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  background: var(--concrete);
+  color: var(--ink);
+  font-family: var(--text);
+  overflow: hidden;
+  -webkit-font-smoothing: antialiased;
+}

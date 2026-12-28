@@ -18,3 +18,10 @@ dist/
 
 # macOS
 .DS_Store
+
+# Browser test output
+test-results/
+playwright-report/
+
+# Personal Claude settings
+.claude/settings.local.json

@@ -1,0 +1,148 @@
+// Where every figure stands. Knows nothing about how they are drawn.
+//
+// Each row is a small range of prices. People queue rightwards from the "now"
+// line, first in the queue at the front, so a thick crowd is a deep market and
+// an empty stretch is a hole.
+
+import type { Frame } from '../market/protocol';
+import { follow, heightOf, rowStep, type View } from './camera';
+
+export const HIDDEN = 0;
+export const BUYER = 1;
+export const SELLER = 2;
+export const RUNNING = 3; // a frightened buyer leaving
+
+const ROW_PIXELS = 11;
+const SPACING = 8;
+const RUN_SECONDS = 0.9;
+
+export interface Stage {
+  width: number;
+  height: number;
+  /** Where the crowd begins: the present moment. */
+  nowX: number;
+}
+
+export class Crowd {
+  readonly x: Float32Array;
+  readonly y: Float32Array;
+  readonly alpha: Float32Array;
+  readonly kind: Uint8Array;
+  /** Size of a figure, 1 = drawn at its natural size. */
+  scale = 1;
+
+  private price: Float32Array; // current height, as a price
+  private toX: Float32Array;
+  private toPrice: Float32Array;
+  private runFor: Float32Array;
+  private seen: Uint8Array;
+  private wasAfraid: Uint8Array;
+  private rowCounts = new Map<number, number>();
+  private offsetX: Float32Array;
+  private offsetY: Float32Array;
+  private frame: Frame | null = null;
+  private step = 0;
+
+  constructor(readonly size: number) {
+    this.x = new Float32Array(size);
+    this.y = new Float32Array(size);
+    this.alpha = new Float32Array(size);
+    this.kind = new Uint8Array(size);
+    this.price = new Float32Array(size);
+    this.toX = new Float32Array(size);
+    this.toPrice = new Float32Array(size);
+    this.runFor = new Float32Array(size);
+    this.seen = new Uint8Array(size);
+    this.wasAfraid = new Uint8Array(size);
+    // People do not stand in a perfect grid. Each has a small fixed offset.
+    this.offsetX = Float32Array.from({ length: size }, (_, i) => ((i * 7919) % 101) / 101 - 0.5);
+    this.offsetY = Float32Array.from({ length: size }, (_, i) => ((i * 6101) % 103) / 103 - 0.5);
+  }
+
+  /** A new tick: give everyone who is waiting a place, and let the rest go. */
+  update(frame: Frame, view: View, stage: Stage) {
+    this.frame = frame;
+    this.step = rowStep(view, stage.height, ROW_PIXELS);
+    this.place(stage);
+
+    for (let i = 0; i < this.size; i++) {
+      if (this.seen[i] || this.kind[i] === HIDDEN || this.kind[i] === RUNNING) continue;
+      const afraid = i < frame.fear.length && frame.fear[i] && !this.wasAfraid[i];
+      if (this.kind[i] === BUYER && afraid) {
+        this.kind[i] = RUNNING;
+        this.runFor[i] = RUN_SECONDS;
+      } else {
+        this.kind[i] = HIDDEN;
+      }
+    }
+    this.wasAfraid.set(frame.fear);
+  }
+
+  private place(stage: Stage) {
+    const { frame, step } = this;
+    if (!frame) return;
+    this.seen.fill(0);
+    this.rowCounts.clear();
+    for (let n = 0; n < frame.waiting.length; n++) {
+      const figure = frame.waiting[n];
+      const selling = n < frame.sellers;
+      // Round sellers up and buyers down, so the two never share a row.
+      const row = selling ? Math.ceil(frame.prices[n] / step) : Math.floor(frame.prices[n] / step);
+      const inRow = this.rowCounts.get(row) ?? 0;
+      this.rowCounts.set(row, inRow + 1);
+
+      const kind = selling ? SELLER : BUYER;
+      const toX = stage.nowX + 15 + (inRow + this.offsetX[figure] * 0.7) * SPACING + (row % 2 ? SPACING / 2 : 0);
+      this.seen[figure] = 1;
+      this.toX[figure] = toX;
+      this.toPrice[figure] = row * step;
+      if (this.kind[figure] !== kind) {
+        // New here, or changed sides: walk in from just behind their place.
+        this.kind[figure] = kind;
+        this.alpha[figure] = 0;
+        this.x[figure] = toX + 26;
+        this.price[figure] = row * step;
+      }
+    }
+  }
+
+  /** Every screen refresh: move everyone a little towards their place. */
+  move(dt: number, pace: number, view: View, stage: Stage) {
+    const step = rowStep(view, stage.height, ROW_PIXELS);
+    if (step !== this.step) {
+      this.step = step; // the camera pulled back, so rows cover more prices
+      this.place(stage);
+    }
+    const rowPixels = (step / (view.top - view.bottom)) * stage.height;
+    this.scale = Math.min(1.35, rowPixels / ROW_PIXELS);
+
+    for (let i = 0; i < this.size; i++) {
+      const kind = this.kind[i];
+      if (kind === RUNNING) {
+        this.runFor[i] -= dt * pace;
+        // Speeds vary by person, but not randomly from one refresh to the next.
+        this.x[i] += (260 + ((i * 97) % 340)) * dt * pace;
+        this.price[i] -= ((view.top - view.bottom) * (0.05 + ((i * 53) % 100) / 500)) * dt * pace;
+        this.alpha[i] = Math.max(0, Math.min(1, this.runFor[i] / (RUN_SECONDS * 0.6)));
+        if (this.runFor[i] <= 0) this.kind[i] = HIDDEN;
+      } else if (kind === HIDDEN) {
+        if (this.alpha[i] === 0) continue;
+        this.alpha[i] = Math.max(0, this.alpha[i] - (dt * pace) / 0.15);
+      } else {
+        this.x[i] = follow(this.x[i], this.toX[i], 0.12, dt * pace);
+        this.price[i] = follow(this.price[i], this.toPrice[i], 0.12, dt * pace);
+        this.alpha[i] = Math.min(1, this.alpha[i] + (dt * pace) / 0.15);
+      }
+      this.y[i] = heightOf(this.price[i], view, stage.height) + this.offsetY[i] * rowPixels * 0.55;
+    }
+  }
+
+  /** Skip the walking: put everyone exactly where they belong. */
+  settle(view: View, stage: Stage) {
+    for (let i = 0; i < this.size; i++) {
+      if (this.kind[i] === RUNNING) this.kind[i] = HIDDEN;
+      this.alpha[i] = this.kind[i] === HIDDEN ? 0 : 1;
+    }
+    this.move(100, 1, view, stage);
+  }
+}

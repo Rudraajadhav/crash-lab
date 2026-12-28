@@ -1,0 +1,79 @@
+import { expect, test, type Page } from '@playwright/test';
+
+const act = (page: Page, name: string) => page.locator(`main[data-act=${name}]`);
+
+test('one click crashes the market, and watching again shows exactly the same crash', async ({ page }) => {
+  test.setTimeout(90_000);
+  const problems: string[] = [];
+  page.on('pageerror', (error) => problems.push(error.message));
+  page.on('console', (message) => message.type() === 'error' && problems.push(message.text()));
+
+  await page.goto('/?seed=4');
+  await expect(act(page, 'calm')).toBeVisible();
+  await page.getByRole('button', { name: 'Crash it' }).click();
+  await expect(page.getByText('Half speed')).toBeVisible();
+  await expect(act(page, 'after')).toBeVisible({ timeout: 40_000 });
+  await expect(page.getByText('Could you have stopped it?')).toBeVisible();
+  const first = await page.locator('main').innerText();
+  expect(first).toMatch(/The price fell \d+% in \d+ ticks/);
+
+  await page.getByRole('button', { name: 'Watch it again' }).click();
+  await expect(act(page, 'crash')).toBeVisible();
+  await expect(act(page, 'after')).toBeVisible({ timeout: 40_000 });
+  expect(await page.locator('main').innerText()).toBe(first);
+
+  await page.getByRole('button', { name: 'New market' }).click();
+  await expect(act(page, 'calm')).toBeVisible();
+  expect(problems).toEqual([]);
+});
+
+test('works with the keyboard alone', async ({ page }) => {
+  await page.goto('/?seed=4&traders=1000');
+  await expect(act(page, 'calm')).toBeVisible();
+  await page.keyboard.press('Tab');
+  await expect(page.getByRole('button', { name: 'Crash it' })).toBeFocused();
+  await page.keyboard.press('Enter');
+  await expect(act(page, 'crash')).toBeVisible();
+});
+
+test('reduced motion: starts paused, no slow motion, no squeezing headline', async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' });
+  await page.goto('/?seed=4&traders=1000');
+  await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
+  await page.getByRole('button', { name: 'Crash it' }).click();
+  await expect(act(page, 'after')).toBeVisible({ timeout: 5_000 }); // straight to the result
+  const squeeze = await page.locator('h1').evaluate((h1) => h1.parentElement!.style.getPropertyValue('--squeeze'));
+  expect(Number(squeeze)).toBe(0);
+  await page.close();
+});
+
+test('still works without WebGL', async ({ page }) => {
+  await page.addInitScript(() => {
+    const original = HTMLCanvasElement.prototype.getContext;
+    const patched = function (this: HTMLCanvasElement, kind: string, ...rest: unknown[]) {
+      if (kind.startsWith('webgl')) return null;
+      return (original as (...args: unknown[]) => unknown).call(this, kind, ...rest);
+    };
+    HTMLCanvasElement.prototype.getContext = patched as typeof original;
+  });
+  await page.goto('/?seed=4&traders=1000');
+  await expect(act(page, 'calm')).toBeVisible();
+  await page.waitForTimeout(500);
+  // The crowd's canvas has coloured figures on it.
+  const painted = await page.locator('main [role=img] > div canvas').evaluate((canvas: HTMLCanvasElement) => {
+    const { data } = canvas.getContext('2d')!.getImageData(0, 0, canvas.width, canvas.height);
+    let count = 0;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 200) count++;
+    return count;
+  });
+  expect(painted).toBeGreaterThan(5_000);
+});
+
+test('fits a 375px phone without sideways scrolling', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 375, height: 667 }, isMobile: true, hasTouch: true });
+  await page.goto('/?seed=4');
+  await expect(page.getByText('1,500 simulated traders')).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBe(375);
+  for (const button of await page.getByRole('button').all()) await expect(button).toBeInViewport({ ratio: 1 });
+  await page.close();
+});
