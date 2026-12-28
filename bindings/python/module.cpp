@@ -4,6 +4,8 @@
 #include <pybind11/pybind11.h>
 
 #include "crashlab/market.hpp"
+#include "crashlab/metrics.hpp"
+#include "crashlab/score.hpp"
 
 namespace py = pybind11;
 using namespace crashlab;
@@ -41,6 +43,7 @@ PYBIND11_MODULE(crashlab, m) {
 
     py::class_<Rules>(m, "Rules")
         .def(py::init<>())
+        .def_readwrite("halt_always", &Rules::halt_always)
         .def_readwrite("halt_fall_bps", &Rules::halt_fall_bps)
         .def_readwrite("window", &Rules::window)
         .def_readwrite("halt_length", &Rules::halt_length)
@@ -71,6 +74,7 @@ PYBIND11_MODULE(crashlab, m) {
         .def_readwrite("maker_exit_shares", &Config::maker_exit_shares)
         .def_readwrite("bad_news_fall_bps", &Config::bad_news_fall_bps)
         .def_readwrite("halt_fear", &Config::halt_fear)
+        .def_readwrite("halt_clears_memory", &Config::halt_clears_memory)
         .def_readwrite("fear_window", &Config::fear_window)
         .def_readwrite("fear_ignore_bps", &Config::fear_ignore_bps)
         .def_readwrite("fear_gain_pct", &Config::fear_gain_pct)
@@ -79,6 +83,25 @@ PYBIND11_MODULE(crashlab, m) {
         .def_readwrite("fear_spread_permille", &Config::fear_spread_permille)
         .def_readwrite("fear_halt_growth_permille", &Config::fear_halt_growth_permille)
         .def_readwrite("rules", &Config::rules);
+
+    py::class_<SessionMetrics>(m, "SessionMetrics")
+        .def_readonly("overshoot_bps", &SessionMetrics::overshoot_bps)
+        .def_readonly("recovery_ticks", &SessionMetrics::recovery_ticks)
+        .def_readonly("spread_bps_x100", &SessionMetrics::spread_bps_x100)
+        .def_readonly("halted_ticks", &SessionMetrics::halted_ticks)
+        .def_readonly("ticks", &SessionMetrics::ticks)
+        .def_readonly("orders_blocked", &SessionMetrics::orders_blocked)
+        .def_readonly("orders_sent", &SessionMetrics::orders_sent);
+
+    m.def("measure", py::overload_cast<const Market&>(&measure));
+    m.def("cost", &score::cost);
+    m.attr("WEIGHTS") = py::dict(
+        py::arg("overshoot") = score::overshoot_weight, py::arg("recovery") = score::recovery_weight,
+        py::arg("spread") = score::spread_weight, py::arg("interference") = score::interference_weight);
+    m.attr("NORMAL") = py::dict(
+        py::arg("overshoot") = score::normal_overshoot_bps,
+        py::arg("recovery") = score::normal_recovery_ticks,
+        py::arg("spread") = score::normal_spread_bps_x100);
 
     py::class_<Market>(m, "Market")
         .def(py::init<const Config&>())

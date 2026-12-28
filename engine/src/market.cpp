@@ -134,7 +134,7 @@ void Market::step() {
 
     if (config_.crash != CrashType::None && tick_ == config_.crash_tick) start_crash();
 
-    const bool halted_at_start = tick_ < halt_until_;
+    const bool halted_at_start = halted();
     update_fear(halted_at_start);
 
     if (halted_at_start) {
@@ -155,15 +155,16 @@ void Market::step() {
             Rng rng(trader_seed + id * 0xa0761d6478bd642fULL);
             act(id, rng);
             apply_rules();
-            if (tick_ < halt_until_) break;  // a halt stops trading immediately
+            if (halted()) break;  // a halt stops trading immediately
         }
     }
 
     int panicking = 0;
     for (const Trader& t : traders_) panicking += t.fear > t.fear_threshold;
     history_.push_back(TickRecord{last_price_, fair_value_, book_.best_bid().value_or(0),
-                                  book_.best_ask().value_or(0), panicking, tick_ < halt_until_,
+                                  book_.best_ask().value_or(0), panicking, halted(),
                                   ban_active()});
+    if (!halted_at_start || config_.halt_clears_memory) memory_.push_back(last_price_);
     ++tick_;
 }
 
@@ -205,7 +206,7 @@ void Market::update_fear(bool halted) {
     // How worried should a trader be, just from watching the price?
     int alarm = 0;
     if (!halted) {
-        const Price high = std::max(last_price_, highest_price(config_.fear_window, 0));
+        const Price high = std::max(last_price_, highest_remembered(config_.fear_window));
         const int fall_bps = static_cast<int>((high - last_price_) * one / high);
         alarm = std::max(0, fall_bps - config_.fear_ignore_bps) * config_.fear_gain_pct / 100;
     }
@@ -438,9 +439,19 @@ Price Market::highest_price(int window, int not_before) const {
     return high;
 }
 
+Price Market::highest_remembered(int window) const {
+    const auto count = std::min(memory_.size(), static_cast<std::size_t>(window));
+    Price high = 0;
+    for (std::size_t i = memory_.size() - count; i < memory_.size(); ++i) {
+        high = std::max(high, memory_[i]);
+    }
+    return high;
+}
+
 int Market::price_change_bps(int lookback) const {
-    if (tick_ < lookback) return 0;
-    const Price before = history_[static_cast<std::size_t>(tick_ - lookback)].price;
+    const auto back = static_cast<std::size_t>(lookback);
+    if (memory_.size() < back) return 0;
+    const Price before = memory_[memory_.size() - back];
     return static_cast<int>((last_price_ - before) * one / before);
 }
 

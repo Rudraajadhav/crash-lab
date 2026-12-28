@@ -124,11 +124,14 @@ TEST_CASE("A halt delays the giant seller but does not make them give up") {
     config.rules.halt_length = 200;
     Market market(config);
     REQUIRE(market.traders().back().type == TraderType::Giant);
-    REQUIRE(market.traders().back().shares > 10'000);
+    while (market.halts() == 0 && market.tick() < config.ticks) market.step();
+    REQUIRE(market.halts() == 1);
+    const Quantity when_halted = market.traders().back().shares;
+    REQUIRE(when_halted > 0);
+    for (int i = 0; i < config.rules.halt_length - 1; ++i) market.step();
+    CHECK(market.traders().back().shares == when_halted);
     market.run();
-    CHECK(market.halts() >= 1);
-    // A few shares can be left if there were briefly no buyers at all.
-    CHECK(market.traders().back().shares < 1'000);
+    CHECK(market.traders().back().shares < when_halted);
 }
 
 TEST_CASE("Fear during a halt follows the chosen assumption") {
@@ -257,10 +260,10 @@ TEST_CASE("Market: same seed gives the same hash, a new seed does not") {
 TEST_CASE("Golden market hashes: identical in every build") {
     const std::uint64_t expected[] = {
         0xdf0db74c6eaf9d36ULL,
-        0x6f7583706a5ad0fdULL,
-        0xd68fc7f0ce97779eULL,
-        0xb2bcb0af05b18a76ULL,
-        0xc715fe12457e1b1bULL,
+        0x57e0597cf530d1beULL,
+        0x2071b298a8987bf9ULL,
+        0x6ba6cb7eb6d90c36ULL,
+        0x6eb84066fa6c11f5ULL,
     };
     for (std::size_t i = 0; i < std::size(all_crashes); ++i) {
         CAPTURE(i);

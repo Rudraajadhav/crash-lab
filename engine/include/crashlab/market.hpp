@@ -94,7 +94,9 @@ private:
     bool rumour_active() const { return tick_ < rumour_until_; }
     bool ban_active() const { return config_.rules.ban_always || tick_ < ban_until_; }
 
+    bool halted() const { return config_.rules.halt_always || tick_ < halt_until_; }
     Price highest_price(int window, int not_before) const;
+    Price highest_remembered(int window) const;
     int price_change_bps(int lookback) const;
 
     Config config_;
@@ -103,6 +105,7 @@ private:
     std::vector<TraderId> order_of_play_;
     std::vector<int> next_fear_;
     std::vector<TickRecord> history_;
+    std::vector<Price> memory_;  // the prices traders look back on
     TradeHash hash_;
     Rng setup_rng_;
 

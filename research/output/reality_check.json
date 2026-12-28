@@ -1,0 +1,244 @@
+{
+  "source": "https://fred.stlouisfed.org/graph/fredgraph.csv?id=SP500",
+  "real": {
+    "first_period": {
+      "from": "2016-12-28",
+      "to": "2021-12-21",
+      "fat_tails": 21.897461717069607,
+      "return_correlation": -0.24213253877183272,
+      "volatility_clustering": 0.4818287858520286
+    },
+    "second_period": {
+      "from": "2021-12-22",
+      "to": "2026-12-23",
+      "fat_tails": 6.145379723680783,
+      "return_correlation": -0.017059924237377132,
+      "volatility_clustering": 0.17535345579312206
+    }
+  },
+  "ticks_per_day": 10,
+  "simulated": {
+    "NONE": {
+      "1": {
+        "fat_tails": 1.2793571329525646,
+        "return_correlation": -0.3359113314152857,
+        "volatility_clustering": 0.06160109532948559
+      },
+      "2": {
+        "fat_tails": 2.595825437733531,
+        "return_correlation": -0.2718250453325701,
+        "volatility_clustering": 0.056072373999384036
+      },
+      "5": {
+        "fat_tails": 2.7987189253825706,
+        "return_correlation": -0.20719033990577196,
+        "volatility_clustering": 0.05325070533509815
+      },
+      "10": {
+        "fat_tails": 2.7129179249444464,
+        "return_correlation": -0.18268630053670687,
+        "volatility_clustering": 0.04407338046230457
+      },
+      "20": {
+        "fat_tails": 2.570583002875078,
+        "return_correlation": 0.03672847062986233,
+        "volatility_clustering": 0.02857807573638804
+      },
+      "50": {
+        "fat_tails": 1.1295002417539708,
+        "return_correlation": 0.12901611749123154,
+        "volatility_clustering": 0.036496318894594135
+      },
+      "100": {
+        "fat_tails": 0.24817906184075644,
+        "return_correlation": -0.07704919774092145,
+        "volatility_clustering": 0.01600359250167359
+      }
+    },
+    "GIANT_SELLER": {
+      "1": {
+        "fat_tails": 282.98181152016537,
+        "return_correlation": 0.02251221319686691,
+        "volatility_clustering": 0.34428191210883113
+      },
+      "2": {
+        "fat_tails": 167.94537533652888,
+        "return_correlation": 0.1852415936378582,
+        "volatility_clustering": 0.33729302248149456
+      },
+      "5": {
+        "fat_tails": 70.46093370441021,
+        "return_correlation": 0.3766528093244175,
+        "volatility_clustering": 0.2620761694565448
+      },
+      "10": {
+        "fat_tails": 33.59477966849998,
+        "return_correlation": 0.38568087466043727,
+        "volatility_clustering": 0.13215938499363683
+      },
+      "20": {
+        "fat_tails": 16.114727764652738,
+        "return_correlation": 0.2666395444854309,
+        "volatility_clustering": 0.12874033497727644
+      },
+      "50": {
+        "fat_tails": 4.6556872873507125,
+        "return_correlation": -0.15992750352018917,
+        "volatility_clustering": 0.09152839486139148
+      },
+      "100": {
+        "fat_tails": 0.8897744692198395,
+        "return_correlation": -0.7432304451148336,
+        "volatility_clustering": 0.23631896044926276
+      }
+    },
+    "RUMOUR": {
+      "1": {
+        "fat_tails": 209.95098944956501,
+        "return_correlation": 0.051706524997773416,
+        "volatility_clustering": 0.3775464944432234
+      },
+      "2": {
+        "fat_tails": 124.71840019865475,
+        "return_correlation": 0.2662714611947602,
+        "volatility_clustering": 0.36124060079281
+      },
+      "5": {
+        "fat_tails": 58.038507999257185,
+        "return_correlation": 0.38148151549760956,
+        "volatility_clustering": 0.26973372750631214
+      },
+      "10": {
+        "fat_tails": 28.678606414976382,
+        "return_correlation": 0.35818462569280773,
+        "volatility_clustering": 0.11645586704875674
+      },
+      "20": {
+        "fat_tails": 13.382774907633355,
+        "return_correlation": 0.2934936807904166,
+        "volatility_clustering": 0.13164271197486965
+      },
+      "50": {
+        "fat_tails": 3.49758315473135,
+        "return_correlation": -0.06902243119235797,
+        "volatility_clustering": 0.1109232606948989
+      },
+      "100": {
+        "fat_tails": 0.5217303736432988,
+        "return_correlation": -0.7408593875900671,
+        "volatility_clustering": 0.21730818221470177
+      }
+    },
+    "LIQUIDITY_VANISHES": {
+      "1": {
+        "fat_tails": 160.27466425287858,
+        "return_correlation": -0.13846296709637382,
+        "volatility_clustering": 0.5021545948179633
+      },
+      "2": {
+        "fat_tails": 130.21066532845043,
+        "return_correlation": -0.015475458895355227,
+        "volatility_clustering": 0.4820994901628061
+      },
+      "5": {
+        "fat_tails": 78.39553964439199,
+        "return_correlation": 0.11734356356934893,
+        "volatility_clustering": 0.3965450905868578
+      },
+      "10": {
+        "fat_tails": 43.876094198052236,
+        "return_correlation": 0.11643950646185186,
+        "volatility_clustering": 0.2744165231724814
+      },
+      "20": {
+        "fat_tails": 21.83646684913726,
+        "return_correlation": 0.026239523198921824,
+        "volatility_clustering": 0.1864448000650759
+      },
+      "50": {
+        "fat_tails": 6.972960919715831,
+        "return_correlation": -0.12183924615775224,
+        "volatility_clustering": 0.10888653691701915
+      },
+      "100": {
+        "fat_tails": 2.383399359874649,
+        "return_correlation": -0.6865284740683475,
+        "volatility_clustering": 0.20820661276093524
+      }
+    },
+    "BAD_NEWS": {
+      "1": {
+        "fat_tails": 187.7409723041274,
+        "return_correlation": 0.07357585108775294,
+        "volatility_clustering": 0.38630935180142095
+      },
+      "2": {
+        "fat_tails": 134.0541948737838,
+        "return_correlation": 0.2710549728126212,
+        "volatility_clustering": 0.3401537941863153
+      },
+      "5": {
+        "fat_tails": 62.76893781625236,
+        "return_correlation": 0.4120157205290205,
+        "volatility_clustering": 0.2680612095638465
+      },
+      "10": {
+        "fat_tails": 32.05218971103257,
+        "return_correlation": 0.4483327746394833,
+        "volatility_clustering": 0.10462162384965437
+      },
+      "20": {
+        "fat_tails": 15.62460780525771,
+        "return_correlation": 0.31715377243780857,
+        "volatility_clustering": 0.11546317419259948
+      },
+      "50": {
+        "fat_tails": 5.701481958190422,
+        "return_correlation": -0.13341713941606145,
+        "volatility_clustering": 0.052921004150759426
+      },
+      "100": {
+        "fat_tails": 1.423420806011083,
+        "return_correlation": -0.5803431430053263,
+        "volatility_clustering": 0.12792662806412242
+      }
+    },
+    "ALL": {
+      "1": {
+        "fat_tails": 168.44555893193774,
+        "return_correlation": -0.06531594184585324,
+        "volatility_clustering": 0.3343786897001849
+      },
+      "2": {
+        "fat_tails": 111.90489223503029,
+        "return_correlation": 0.08705350468346287,
+        "volatility_clustering": 0.31537185632456205
+      },
+      "5": {
+        "fat_tails": 54.49252761793886,
+        "return_correlation": 0.2160606538029249,
+        "volatility_clustering": 0.2499333804897318
+      },
+      "10": {
+        "fat_tails": 28.18291758350112,
+        "return_correlation": 0.22519029618357464,
+        "volatility_clustering": 0.13434535590536678
+      },
+      "20": {
+        "fat_tails": 13.90583206591123,
+        "return_correlation": 0.18805099830848804,
+        "volatility_clustering": 0.11817381938924189
+      },
+      "50": {
+        "fat_tails": 4.391442712348457,
+        "return_correlation": -0.07103804055902586,
+        "volatility_clustering": 0.08015110310373262
+      },
+      "100": {
+        "fat_tails": 1.0933008141179252,
+        "return_correlation": -0.5656021295038991,
+        "volatility_clustering": 0.16115279519813913
+      }
+    }
+  }
+}

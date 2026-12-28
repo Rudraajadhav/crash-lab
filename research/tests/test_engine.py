@@ -14,10 +14,10 @@ CRASHES = list(cl.CrashType.__members__.values())
 # The same numbers are in engine/tests/test_market.cpp.
 GOLDEN = [
     0xdf0db74c6eaf9d36,
-    0x6f7583706a5ad0fd,
-    0xd68fc7f0ce97779e,
-    0xb2bcb0af05b18a76,
-    0xc715fe12457e1b1b,
+    0x57e0597cf530d1be,
+    0x2071b298a8987bf9,
+    0x6ba6cb7eb6d90c36,
+    0x6eb84066fa6c11f5,
 ]
 
 

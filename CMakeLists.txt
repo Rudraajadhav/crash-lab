@@ -23,6 +23,7 @@ endif()
 # ---- Engine library ----
 add_library(crashlab_engine STATIC
   engine/src/market.cpp
+  engine/src/metrics.cpp
   engine/src/order_book.cpp
 )
 set_target_properties(crashlab_engine PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -72,6 +73,7 @@ if(BUILD_TESTING)
 
   add_executable(engine_tests
     engine/tests/test_market.cpp
+    engine/tests/test_metrics.cpp
     engine/tests/test_order_book.cpp
     engine/tests/test_random_orders.cpp
     engine/tests/test_rng_and_hash.cpp

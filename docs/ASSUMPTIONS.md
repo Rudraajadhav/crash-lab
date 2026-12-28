@@ -48,6 +48,20 @@ The numbers live in `engine/include/crashlab/config.hpp`, or in `engine/src/mark
 | 26 | A short ban applies to everyone, market makers included. Existing short positions may stay | Real bans often exempt market makers |
 | 27 | Halts and bans measure the fall over the same number of ticks | The PRD lists one "measured over" control |
 
+## Scoring and comparison (M3)
+
+| # | Assumption | Why it matters |
+|---|---|---|
+| 33 | During a halt, traders remember the fall that came before it (`halt_clears_memory` is off) | Before M3 they saw only the flat halted price, so every halt wiped out the crash from their memory. That alone cut the giant-seller fall from about 19% to 9%. It was a hidden "fear fades" assumption, so we removed it and test it separately |
+| 34 | The giant tries to sell everything in 40 ticks, then stops | It usually keeps about 40% because the buyers have gone. This is the same with and without halts (100 training seeds) |
+| 35 | Score weights: overshoot 0.5, recovery 0.25, trading difficulty 0.25, interference 1 | The first three add up to 1, so "no rule" costs about 1. Interference at 1 means a market shut all day costs as much as letting every crash happen, so it must score below 0. **Frozen in git before the optimiser was written** |
+| 36 | We had already seen a few hand-picked rules on training seeds when we chose the weights | Said openly. The weights come from the argument above, not from those numbers, and we report other weights too |
+| 37 | The "normal" values each measure is divided by come from 1,000 training sessions with no rule | They stay fixed everywhere, so the site and the experiments use the same score |
+| 38 | Recovery is only counted if the price was over 2% too low | Otherwise calm wobbles would count as crashes |
+| 39 | After real bad news, every tick the price stays over 2% **above** the new fair value also counts as recovery time | **This adds to the PRD.** Its version only looks below fair value, so a rule that props up a wrong price would look free |
+| 40 | The worst spread is 2%, used for halted ticks and when a side of the book is empty | A missing price has no real spread, so a cap is needed |
+| 41 | Sessions are split equally: calm and the four crashes, 20% each | Crashes are far rarer in real life, so real rules would be judged more on what they do on calm days |
+
 ## The landing page (M2)
 
 The landing page is for showing, not measuring. **No result on the findings page may come from it.**
@@ -62,5 +76,7 @@ The landing page is for showing, not measuring. **No result on the findings page
 
 ## Known weaknesses
 
-- A calm market usually moves only about 1%, and we have not yet compared it with real data. That check is in M3.
+- **The model matches only some real patterns** (`research/reality_check.py`). It has extreme moves like the S&P 500, but mostly because we cause crashes on purpose. Calm sessions show almost no clustering of wild days, and returns during crashes follow each other far more than real daily returns do.
+- **Short sellers have little useful to do here.** In real markets they help correct prices that are too high. Our crashes only start from a fair price, so the model may flatter short bans.
+- A calm market usually moves only about 1%.
 - A few "calm" sessions have a small fall of their own.

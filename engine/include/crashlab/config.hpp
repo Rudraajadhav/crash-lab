@@ -19,6 +19,7 @@ enum class HaltFear : std::uint8_t { Fades, Same, Grows };
 
 // The rule a regulator sets. The default is "no rule".
 struct Rules {
+    bool halt_always = false;  // only for the "shut the market" test
     int halt_fall_bps = 0;  // halt after a fall this big; 0 = off
     int window = 50;        // the fall is measured over this many ticks
     int halt_length = 50;
@@ -47,7 +48,7 @@ struct Config {
     CrashType crash = CrashType::None;
     int crash_tick = 500;
     int giant_shares_pct = 20;   // the giant holds this % of the crowd's shares
-    int giant_sell_ticks = 40;   // and sells it all over this many ticks
+    int giant_sell_ticks = 40;   // and tries to sell it all over this many ticks
     int rumour_pct = 30;         // % of traders who believe the rumour first
     int rumour_ticks = 60;       // and stay terrified for this long
     int makers_gone_ticks = 100;  // how long market makers stay away
@@ -55,6 +56,9 @@ struct Config {
     int bad_news_fall_bps = 1500;
 
     HaltFear halt_fear = HaltFear::Same;
+    // If true, traders see the flat price during a halt and so forget the fall
+    // that came before it. That makes halts look good, so it is off by default.
+    bool halt_clears_memory = false;
     int fear_window = 20;        // traders notice falls over this many ticks
     int fear_ignore_bps = 150;   // and shrug off falls smaller than this
     int fear_gain_pct = 20;      // 20: a fall 100 bps beyond that adds 20 fear, per tick
