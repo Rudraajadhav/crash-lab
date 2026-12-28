@@ -12,8 +12,9 @@ export const BUYER = 1;
 export const SELLER = 2;
 export const RUNNING = 3; // a frightened buyer leaving
 
-const ROW_PIXELS = 11;
-const SPACING = 8;
+// A figure is about 7 by 10 pixels. The rest is air, so people do not overlap.
+const ROW_PIXELS = 16;
+const SPACING = 12;
 const RUN_SECONDS = 0.9;
 
 export interface Stage {
@@ -92,7 +93,7 @@ export class Crowd {
       this.rowCounts.set(row, inRow + 1);
 
       const kind = selling ? SELLER : BUYER;
-      const toX = stage.nowX + 15 + (inRow + this.offsetX[figure] * 0.7) * SPACING + (row % 2 ? SPACING / 2 : 0);
+      const toX = stage.nowX + 15 + (inRow + this.offsetX[figure] * 0.3) * SPACING + (row % 2 ? SPACING / 2 : 0);
       this.seen[figure] = 1;
       this.toX[figure] = toX;
       this.toPrice[figure] = row * step;
@@ -133,7 +134,7 @@ export class Crowd {
         this.price[i] = follow(this.price[i], this.toPrice[i], 0.12, dt * pace);
         this.alpha[i] = Math.min(1, this.alpha[i] + (dt * pace) / 0.15);
       }
-      this.y[i] = heightOf(this.price[i], view, stage.height) + this.offsetY[i] * rowPixels * 0.55;
+      this.y[i] = heightOf(this.price[i], view, stage.height) + this.offsetY[i] * rowPixels * 0.3;
     }
   }
 

@@ -31,7 +31,7 @@ export function heightOf(price: number, view: View, height: number): number {
 }
 
 const ROUND_STEPS = [10, 20, 50, 100, 200, 500, 1000, 2000];
-const ROW_STEPS = [5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250];
+const ROW_STEPS = [5, 6, 8, 10, 12, 15, 20, 25, 30, 40, 50, 60, 80, 100, 120, 150, 200, 250, 300, 400];
 
 /** The smallest round price step that is at least `minPixels` tall, for the tape. */
 export function roundStep(view: View, height: number, minPixels: number): number {
