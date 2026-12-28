@@ -51,6 +51,13 @@ def test_scores_everyone_waiting_and_leaves_hidden_entries_alone(monkeypatch):
     assert writes[0][2]["status"] == "scored" and writes[0][2] == writes[1][2]
 
 
+def test_forgets_callers_after_a_day():
+    calls = []
+    now = official.datetime(2026, 12, 28, 9, 30, tzinfo=official.timezone.utc)
+    official.forget_callers(lambda *a, **k: calls.append((a, k)), now)
+    assert calls == [(("DELETE", "created_at=lt.2026-12-27T09:30:00Z"), {"table": "submission_attempts"})]
+
+
 def test_does_no_work_when_nothing_is_waiting(monkeypatch):
     monkeypatch.setattr(official, "make_scorer", lambda _: pytest.fail("should not run"))
     assert official.score_waiting(lambda *_: [], FAKE_SEED) == 0

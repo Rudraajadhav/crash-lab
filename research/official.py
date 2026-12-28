@@ -8,6 +8,7 @@ import json
 import os
 import sys
 import urllib.request
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -56,11 +57,11 @@ def make_scorer(first_private_seed):
 
 
 def make_database(url, key):
-    """Returns a function that talks to the submissions table."""
+    """Returns a function that reads and changes the leaderboard's tables."""
 
-    def ask(method, query, body=None):
+    def ask(method, query, body=None, table="submissions"):
         request = urllib.request.Request(
-            f"{url.rstrip('/')}/rest/v1/submissions?{query}",
+            f"{url.rstrip('/')}/rest/v1/{table}?{query}",
             method=method,
             data=None if body is None else json.dumps(body).encode(),
             headers={"apikey": key, "Content-Type": "application/json", "User-Agent": "crash-lab-scorer"},
@@ -70,6 +71,12 @@ def make_database(url, key):
         return json.loads(text) if text else None
 
     return ask
+
+
+def forget_callers(ask, now=None):
+    """Delete the rate limit's codes after a day, even if nobody else enters."""
+    yesterday = (now or datetime.now(timezone.utc)) - timedelta(days=1)
+    ask("DELETE", f"created_at=lt.{yesterday:%Y-%m-%dT%H:%M:%SZ}", table="submission_attempts")
 
 
 def score_waiting(ask, first_private_seed):
@@ -92,7 +99,7 @@ def score_waiting(ask, first_private_seed):
 
 
 if __name__ == "__main__":
-    score_waiting(
-        make_database(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"]),
-        private_seed(os.environ.get("PRIVATE_SEED")),
-    )
+    seed = private_seed(os.environ.get("PRIVATE_SEED"))
+    database = make_database(os.environ["SUPABASE_URL"], os.environ["SUPABASE_SECRET_KEY"])
+    forget_callers(database)
+    score_waiting(database, seed)
