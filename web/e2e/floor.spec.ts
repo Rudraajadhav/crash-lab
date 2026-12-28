@@ -12,6 +12,7 @@ test('one click crashes the market, and watching again shows exactly the same cr
   await expect(act(page, 'calm')).toBeVisible();
   await page.getByRole('button', { name: 'Crash it' }).click();
   await expect(page.getByText('Half speed')).toBeVisible();
+  await expect(page.locator('h1')).toHaveText(/^Down \d+%$/);
   await expect(act(page, 'after')).toBeVisible({ timeout: 40_000 });
   await expect(page.getByText('Could you have stopped it?')).toBeVisible();
   const first = await page.locator('main').innerText();
@@ -25,6 +26,38 @@ test('one click crashes the market, and watching again shows exactly the same cr
   await page.getByRole('button', { name: 'New market' }).click();
   await expect(act(page, 'calm')).toBeVisible();
   expect(problems).toEqual([]);
+});
+
+test('pointing at the crowd counts who waits there', async ({ browser }) => {
+  const page = await browser.newPage({ reducedMotion: 'reduce' }); // starts paused, so nothing else moves
+  await page.goto('/?seed=4&traders=1000');
+  await expect(act(page, 'calm')).toBeVisible();
+  const picture = page.getByRole('img');
+  await page.waitForTimeout(500); // the fonts have arrived and been drawn
+  const still = await picture.screenshot();
+  await page.mouse.move(900, 400);
+  await expect.poll(async () => (await picture.screenshot()).equals(still)).toBe(false);
+  await page.mouse.move(100, 200); // off the crowd, so everything goes back
+  await expect.poll(async () => (await picture.screenshot()).equals(still)).toBe(true);
+
+  const counter = page.getByRole('spinbutton', { name: /Count the crowd/ });
+  await counter.focus();
+  await page.keyboard.press('PageUp');
+  await expect(counter).toHaveAttribute('aria-valuetext', /^(\d+ sellers? waits?|Nobody waits) near \d+\.\d$/);
+  await page.keyboard.press('PageDown');
+  await page.keyboard.press('PageDown');
+  await expect(counter).toHaveAttribute('aria-valuetext', /^(\d+ buyers? waits?|Nobody waits) near \d+\.\d$/);
+  await page.close();
+});
+
+test('sound is off until asked for', async ({ page }) => {
+  await page.goto('/?seed=4&traders=1000');
+  const sound = page.getByRole('button', { name: /Sound/ });
+  await expect(sound).toHaveText('Sound: off');
+  await sound.click();
+  await expect(sound).toHaveText('Sound: on');
+  await sound.click();
+  await expect(sound).toHaveText('Sound: off');
 });
 
 test('works with the keyboard alone', async ({ page }) => {

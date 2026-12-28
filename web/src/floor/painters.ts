@@ -67,7 +67,7 @@ async function webglPainter(): Promise<CrowdPainter> {
         }
         p.x = crowd.x[i];
         p.y = crowd.y[i];
-        p.scaleX = p.scaleY = scale;
+        p.scaleX = p.scaleY = scale * crowd.grow[i];
         if (crowd.kind[i] !== HIDDEN) p.texture = crowd.kind[i] === SELLER ? seller : buyer;
       }
       renderer.render(stage);
@@ -95,9 +95,9 @@ function canvasPainter(): CrowdPainter {
     },
     paint(crowd) {
       ctx.clearRect(0, 0, size.width, size.height);
-      const side = FIGURE * crowd.scale;
       for (let i = 0; i < crowd.size; i++) {
         if (crowd.alpha[i] === 0 || crowd.x[i] > size.width) continue;
+        const side = FIGURE * crowd.scale * crowd.grow[i];
         ctx.globalAlpha = crowd.alpha[i];
         const from = crowd.kind[i] === SELLER ? cell : 0;
         ctx.drawImage(sheet, from, 0, cell, cell, crowd.x[i] - side / 2, crowd.y[i] - side / 2, side, side);

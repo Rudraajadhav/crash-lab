@@ -14,7 +14,7 @@ const SETTLE_SECONDS = 1.6;
 export class Picture {
   private painter: CrowdPainter | null = null;
   private crowd: Crowd | null = null;
-  private stage: Stage = { width: 0, height: 0, nowX: 0 };
+  private stage: Stage = { width: 0, height: 0, nowX: 0, zoom: 1 };
   private compact = false;
   private view: View | null = null;
   private lastTick = 0; // the right-hand end of the timeline, eased
@@ -67,7 +67,7 @@ export class Picture {
     const { width, height } = this.host.getBoundingClientRect();
     if (width === 0 || height === 0) return;
     this.compact = width < 720;
-    this.stage = { width, height, nowX: Math.round(width * 0.62) };
+    this.stage = { width, height, nowX: Math.round(width * 0.62), zoom: 1 };
     this.painter?.resize(this.stage, Math.min(2, window.devicePixelRatio || 1));
     if (this.without) {
       const now = this.current ?? this.without;

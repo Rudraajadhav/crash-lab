@@ -16,6 +16,11 @@
   height: 100%;
 }
 
+.picture {
+  cursor: crosshair;
+  touch-action: none;
+}
+
 .layer canvas {
   display: block;
 }
@@ -57,6 +62,25 @@
   text-underline-offset: 4px;
 }
 
+.sound {
+  padding: 8px 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.keys {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  outline: none;
+}
+
+.sound:focus-visible,
 .links a:focus-visible {
   outline: 3px solid var(--buyers);
   outline-offset: 2px;
@@ -83,6 +107,20 @@
 .headline span {
   display: block;
   white-space: nowrap;
+}
+
+/* The same squeeze, with the fall itself as the headline. */
+.falling {
+  font-size: clamp(64px, 9vw, 160px);
+  font-weight: 800;
+  font-stretch: calc(125% - 63% * var(--squeeze));
+  font-variant-numeric: tabular-nums;
+  line-height: 0.86;
+  letter-spacing: -0.03em;
+}
+
+.falling span {
+  display: block;
 }
 
 .verdict {
@@ -159,6 +197,16 @@
     white-space: normal;
   }
 
+  .falling {
+    font-size: min(13.5vw, 80px);
+    line-height: 1;
+    white-space: nowrap;
+  }
+
+  .falling span {
+    display: inline;
+  }
+
   .controls {
     flex-wrap: wrap;
     margin-top: 16px;
@@ -169,6 +217,10 @@
     max-width: none;
     padding: 0 20px max(12px, env(safe-area-inset-bottom));
     font-size: 13px;
+  }
+
+  .links {
+    gap: 16px;
   }
 
   .name strong {

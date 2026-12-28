@@ -7,8 +7,9 @@ import { MarketFeed } from '../market/feed';
 import type { Frame } from '../market/protocol';
 import { calmView, crashView, follow, type View } from './camera';
 import { Crowd, type Stage } from './crowd';
-import { drawInstruments, drawTape, type Scene } from './instruments';
+import { drawInstruments, drawLook, drawTape, type Scene } from './instruments';
 import { createPainter, type CrowdPainter } from './painters';
+import { Sound } from './sound';
 
 export type Act = 'loading' | 'calm' | 'crash' | 'after' | 'failed';
 
@@ -18,6 +19,8 @@ export interface ShowState {
   slow: boolean;
   /** Ticks since the crash began. */
   frame: number;
+  /** Per cent since the crash began. Null until the price has moved. */
+  moved: number | null;
   verdict: string;
   summary: string;
 }
@@ -43,7 +46,7 @@ export class Director {
   private feed: MarketFeed;
   private painter: CrowdPainter | null = null;
   private crowd: Crowd | null = null;
-  private stage: Stage = { width: 0, height: 0, nowX: 0 };
+  private stage: Stage = { width: 0, height: 0, nowX: 0, zoom: 1 };
   private compact = false;
   private view: View = calmView(10_000);
   private ticks: TickSummary[] = [];
@@ -59,8 +62,13 @@ export class Director {
   private closed = false;
   private seed: number;
   private figures = 0;
+  private sound = new Sound();
+  private sellers = 0;
+  private buyers = 0;
+  private usualBuyers = 0;
+  private redraw = false; // the pointer moved while the market stands still
   private lowest: Frame | null = null; // the frame the picture stops on
-  private state: ShowState = { act: 'loading', paused: false, slow: false, frame: 0, verdict: '', summary: '' };
+  private state: ShowState = { act: 'loading', paused: false, slow: false, frame: 0, moved: null, verdict: '', summary: '' };
 
   constructor(
     private host: HTMLElement, // the crowd's canvas goes in here
@@ -122,12 +130,41 @@ export class Director {
     this.change({ paused: !this.state.paused });
   }
 
+  /** Point at a place in the picture, or at nothing. */
+  point(at: { x: number; y: number } | null) {
+    if (!this.crowd) return;
+    this.crowd.pointer = at && at.x >= this.stage.nowX ? at : null;
+    this.redraw = true;
+  }
+
+  /** The keyboard's way to point: one row up or down. Says what is there. */
+  pointByRows(rows: number): string {
+    if (!this.crowd) return '';
+    const { nowX, height, width, zoom } = this.stage;
+    const y = (this.crowd.pointer?.y ?? height * 0.42) - rows * 16 * zoom;
+    this.point({ x: (nowX + width) / 2, y: Math.max(8, Math.min(height - 8, y)) });
+    return this.look()!.text;
+  }
+
+  setSound(on: boolean) {
+    this.sound.turn(on);
+  }
+
+  private look() {
+    const pointer = this.crowd?.pointer;
+    if (!pointer) return null;
+    const { price, y, people, selling } = this.crowd!.rowAt(pointer.y, this.view, this.stage);
+    const near = `near ${(price / 100).toFixed(1)}`;
+    const who = `${people.toLocaleString('en-GB')} ${selling ? 'seller' : 'buyer'}${people === 1 ? ' waits' : 's wait'}`;
+    return { x: pointer.x, y, text: people === 0 ? `Nobody waits ${near}` : `${who} ${near}` };
+  }
+
   resize() {
     const { width, height } = this.host.getBoundingClientRect();
     if (width === 0 || height === 0) return;
     const ratio = Math.min(2, window.devicePixelRatio || 1);
     this.compact = width < 720;
-    this.stage = { width, height, nowX: Math.round(width * (this.compact ? (this.story ? 0.54 : 0.24) : 0.45)) };
+    this.stage = { width, height, nowX: Math.round(width * (this.compact ? (this.story ? 0.54 : 0.24) : 0.45)), zoom: this.compact ? 1 : 1.25 };
     this.painter?.resize(this.stage, ratio);
     for (const canvas of [this.under, this.over]) {
       canvas.width = width * ratio;
@@ -143,6 +180,7 @@ export class Director {
     cancelAnimationFrame(this.request);
     this.feed.close();
     this.painter?.destroy();
+    this.sound.close();
   }
 
   // ------------------------------------------------------------- The clock
@@ -156,7 +194,7 @@ export class Director {
     this.ticksShown = CALM_TICKS_SHOWN;
     this.figures = 0;
     this.options.onSqueeze(0);
-    this.change({ act: 'loading', slow: false, frame: 0, verdict: '', summary: '' });
+    this.change({ act: 'loading', slow: false, frame: 0, moved: null, verdict: '', summary: '' });
     this.feed.open({ seed: this.seed, traders: this.options.traders, warmup, crashTick });
   }
 
@@ -184,9 +222,16 @@ export class Director {
       if (!first) return;
       this.advance(first);
       this.crowd!.settle(this.view, this.stage);
+      this.draw();
+      // Drawing asks for the fonts. A paused market must draw again once they come.
+      void document.fonts.ready.then(() => (this.redraw = true));
+      return;
+    }
+    if (this.state.paused || this.state.act === 'after') {
+      if (!this.redraw) return;
+      this.crowd!.move(0, 1, this.view, this.stage);
       return this.draw();
     }
-    if (this.state.paused || this.state.act === 'after') return;
     if (this.options.stillness && this.state.act === 'crash') return this.skipToTheEnd();
 
     this.owed += dt * (this.state.slow ? CRASH_TICKS_PER_SECOND : CALM_TICKS_PER_SECOND);
@@ -224,11 +269,18 @@ export class Director {
       this.prices.length -= this.lastTick - story.lowTick;
       this.lastTick = story.lowTick;
       this.price = story.lowPrice;
+      this.countSides(this.lowest);
       this.crowd!.update(this.lowest, this.view, this.stage);
       this.crowd!.settle(this.view, this.stage);
       this.draw();
     }
     this.change({ act: 'after', slow: false, frame: story.lowTick - story.startTick, verdict: headline(story), summary: describe(story) });
+  }
+
+  private countSides({ sellers, waiting }: Frame) {
+    this.sellers = sellers;
+    this.buyers = waiting.length - sellers;
+    if (!this.story) this.usualBuyers = this.buyers;
   }
 
   private advance(frame: Frame) {
@@ -241,12 +293,19 @@ export class Director {
       if (this.story?.lowTick === frame.tick) this.lowest = frame;
       const slow = !this.options.stillness && frame.tick < (this.story?.lowTick ?? 0) + 14;
       const since = frame.tick - this.crashTick;
-      if (slow !== this.state.slow || since !== this.state.frame) this.change({ slow, frame: since });
+      if (slow !== this.state.slow || since !== this.state.frame) {
+        const percent = this.story ? Math.round((frame.price / this.story.startPrice - 1) * 100) : 0;
+        this.change({ slow, frame: since, moved: percent === 0 && this.state.moved === null ? null : percent });
+      }
+      if (since === 0 && !this.options.stillness) this.crowd!.strike(frame.price);
     } else if (this.ticks.length > 600) {
       this.ticks.splice(0, 300);
       this.prices.splice(0, 300);
     }
+    this.countSides(frame);
     this.crowd!.update(frame, this.view, this.stage);
+    const pace = this.state.slow ? CRASH_TICKS_PER_SECOND : CALM_TICKS_PER_SECOND;
+    this.sound.tick(this.crowd!.leaving / this.crowd!.size, frame.panicking / this.options.traders, 1 / pace);
   }
 
   /** Move the camera, the price and the headline smoothly. */
@@ -282,11 +341,17 @@ export class Director {
       price: this.price,
       story: this.story,
       compact: this.compact,
-      showSides: this.story === null,
+      sellers: this.sellers,
+      buyers: this.buyers,
+      usualBuyers: this.usualBuyers,
     };
+    this.redraw = false;
     drawInstruments(this.under.getContext('2d')!, scene);
     this.painter.paint(this.crowd);
-    drawTape(this.over.getContext('2d')!, scene);
+    const over = this.over.getContext('2d')!;
+    drawTape(over, scene);
+    const look = this.look();
+    if (look) drawLook(over, scene, look);
   }
 
   private change(part: Partial<ShowState>) {

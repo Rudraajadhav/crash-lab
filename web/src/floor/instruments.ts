@@ -6,6 +6,7 @@ import type { Stage } from './crowd';
 
 const INK = '#16181a';
 const CONCRETE = '#d9dddc';
+const BUYERS = '#1746d1';
 const TEXT = '"Archivo Variable", Arial, sans-serif';
 const MEASURED = '"Martian Mono Variable", Menlo, monospace';
 
@@ -24,8 +25,13 @@ export interface Scene {
   price: number; // smoothed, so the gap glides rather than jumps
   story: CrashStory | null;
   compact: boolean;
-  showSides: boolean;
+  /** Everyone waiting now, and how many buyers there were before the crash. */
+  sellers: number;
+  buyers: number;
+  usualBuyers: number;
 }
+
+const count = new Intl.NumberFormat('en-GB');
 
 export const tapeWidth = (compact: boolean) => (compact ? 44 : 64);
 
@@ -33,8 +39,12 @@ export function drawInstruments(ctx: CanvasRenderingContext2D, scene: Scene) {
   const { stage } = scene;
   ctx.clearRect(0, 0, stage.width, stage.height);
   drawTrail(ctx, scene);
-  if (scene.showSides) drawSides(ctx, scene);
-  if (scene.story) drawMoments(ctx, scene, scene.story);
+  if (scene.story) {
+    drawBuyersWaiting(ctx, scene);
+    drawMoments(ctx, scene, scene.story);
+  } else {
+    drawSides(ctx, scene);
+  }
   drawPriceTag(ctx, scene);
 }
 
@@ -105,15 +115,67 @@ function drawPriceTag(ctx: CanvasRenderingContext2D, scene: Scene) {
 }
 
 function drawSides(ctx: CanvasRenderingContext2D, scene: Scene) {
-  const { stage, view, price, compact } = scene;
+  const { stage, view, price, compact, sellers, buyers } = scene;
   if (compact) return;
   const y = heightOf(price, view, stage.height);
   ctx.fillStyle = INK;
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
   ctx.font = `600 17px ${TEXT}`;
-  ctx.fillText('Sellers wait up here', stage.nowX - 8, y - 74);
-  ctx.fillText('Buyers wait down here', stage.nowX - 8, y + 74);
+  ctx.fillText(`${count.format(sellers)} sellers wait up here`, stage.nowX - 8, y - 74);
+  ctx.fillText(`${count.format(buyers)} buyers wait down here`, stage.nowX - 8, y + 74);
+}
+
+/** Behind the crowd, so it only comes into view as the floor empties. */
+function drawBuyersWaiting(ctx: CanvasRenderingContext2D, scene: Scene) {
+  const { stage, view, price, buyers, usualBuyers, compact } = scene;
+  const size = compact ? 30 : Math.min(120, stage.width * 0.075);
+  const x = stage.nowX + (compact ? 10 : 24);
+  const y = stage.height - (compact ? 14 : 40);
+  const empty = (1 - buyers / usualBuyers - 0.6) / 0.25;
+  // Wait until the camera has pulled back, or sellers would walk over it.
+  const clear = (y - size * 0.75 - heightOf(price, view, stage.height)) / 30;
+  const alpha = Math.min(1, empty, clear);
+  if (!(alpha > 0)) return;
+  ctx.globalAlpha = alpha;
+  ctx.fillStyle = BUYERS;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'alphabetic';
+  ctx.font = `700 ${size}px ${MEASURED}`;
+  const number = count.format(buyers);
+  ctx.fillText(number, x, y);
+  const width = ctx.measureText(number).width;
+  ctx.font = `800 ${size * (compact ? 0.5 : 0.36)}px ${TEXT}`;
+  const who = buyers === 1 ? 'buyer' : 'buyers';
+  ctx.fillText(compact ? who : `${who} waiting`, x + width + size * 0.2, y);
+  ctx.globalAlpha = 1;
+}
+
+/** What the visitor is pointing at. */
+export interface Look {
+  x: number;
+  y: number;
+  text: string;
+}
+
+/** A level line across the crowd, and who is standing on it. */
+export function drawLook(ctx: CanvasRenderingContext2D, scene: Scene, look: Look) {
+  const { stage, compact } = scene;
+  const right = stage.width - tapeWidth(compact);
+  ctx.fillStyle = INK;
+  ctx.fillRect(stage.nowX, look.y - 1, right - stage.nowX + 14, 2);
+  const size = compact ? 13 : 17;
+  ctx.font = `600 ${size}px ${TEXT}`;
+  const width = ctx.measureText(look.text).width + 20;
+  const height = size + 16;
+  const left = Math.max(8, Math.min(right - width - 8, look.x - width / 2));
+  // Well above the pointer, or a fingertip would cover it.
+  const top = look.y > height + 60 ? look.y - height - 44 : look.y + 44;
+  ctx.fillRect(left, top, width, height);
+  ctx.fillStyle = CONCRETE;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(look.text, left + 10, top + height / 2 + 1);
 }
 
 /** A quartered crash-test target, centred on the moment it marks. */
@@ -151,8 +213,11 @@ function drawMoments(ctx: CanvasRenderingContext2D, scene: Scene, story: CrashSt
     const width = ctx.measureText(text).width;
     const beside = x - (compact ? 14 : 20) - width;
     if (tick === story.startTick) {
-      // The trail is flat before this one, so the words go above the line.
-      ctx.fillText(text, Math.max(8, x - width + 9), y - (compact ? 20 : 28));
+      // The trail is flat before this one, so the words go above its highest point.
+      const left = Math.max(8, x - width + 9);
+      const wide = Math.ceil(((x - left) / stage.nowX) * trail.ticksShown);
+      const highest = Math.max(...trail.prices.slice(Math.max(0, tick - firstTick - wide), tick - firstTick + 1));
+      ctx.fillText(text, left, heightOf(highest, view, stage.height) - (compact ? 16 : 22));
     } else if (beside >= 8) {
       ctx.fillText(text, beside, y);
     } else {
