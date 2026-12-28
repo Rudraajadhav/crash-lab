@@ -102,10 +102,10 @@ export function Desk({ crash, rule, onRule, onRun, onLeave }: Props) {
       </div>
 
       <div className={css.panel}>
-          <div className={css.words} aria-live="polite">
-            <h1>{failed ? 'The crash could not be replayed.' : words.title}</h1>
-            <p className={css.detail}>{failed ? 'Reload the page, or try a newer browser.' : words.detail}</p>
-          </div>
+        <div className={css.words} aria-live="polite">
+          <h1>{failed ? 'The crash could not be replayed.' : words.title}</h1>
+          <p className={css.detail}>{failed ? 'Reload the page, or try a newer browser.' : words.detail}</p>
+        </div>
         <div className={css.controls}>
           <fieldset className={css.group}>
             <legend>Halt trading</legend>

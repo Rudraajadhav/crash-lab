@@ -97,3 +97,25 @@ test('every screen fits a 375px phone', async ({ browser }) => {
   await fits();
   await page.close();
 });
+
+test('a score always stays with the rule that earned it', async ({ page }) => {
+  await openDesk(page);
+  await set(page, 'Ban short selling', 'After a fall of', 17); // 10%
+  await page.getByRole('button', { name: 'Run 20 crash tests' }).click();
+  await page.getByRole('button', { name: 'See the verdict' }).click();
+  const verdict = screen(page, 'verdict');
+  await expect(verdict).toContainText('after a 10% fall');
+  const mine = await verdict.locator('dd').first().textContent();
+
+  await page.getByRole('button', { name: 'Change the rule' }).click();
+  await set(page, 'Ban short selling', 'After a fall of', 37); // 20%
+  await page.goBack();
+  await expect(verdict.locator('dd').first()).toHaveText(mine!);
+  await expect(verdict).toContainText('after a 10% fall');
+});
+
+test('each new screen moves focus to its heading and names the tab', async ({ page }) => {
+  await openDesk(page);
+  await expect(page.getByRole('heading', { level: 1 })).toBeFocused();
+  await expect(page).toHaveTitle('Set your rule | Crash Lab');
+});

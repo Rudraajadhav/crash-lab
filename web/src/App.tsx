@@ -9,12 +9,20 @@ import { Verdict } from './verdict/Verdict';
 
 type Screen = 'floor' | 'desk' | 'tests' | 'verdict';
 
+const TITLES: Record<Screen, string> = {
+  floor: 'Crash Lab',
+  desk: 'Set your rule | Crash Lab',
+  tests: '20 crash tests | Crash Lab',
+  verdict: 'The verdict | Crash Lab',
+};
+
 /** The four screens, in order. The browser's Back button walks back through them. */
 export function App() {
   const [screen, setScreen] = useState<Screen>('floor');
   const [crash, setCrash] = useState<LastCrash | null>(null);
   const [rule, setRule] = useState<Rule>(NO_RULE);
-  const [results, setResults] = useState<TrialResult[] | null>(null);
+  // Kept together, so a score can never be shown beside a different rule.
+  const [tested, setTested] = useState<{ rule: Rule; results: TrialResult[] } | null>(null);
   const book = useRef<TrialBook | null>(null);
 
   useEffect(() => {
@@ -23,6 +31,19 @@ export function App() {
     addEventListener('popstate', back);
     return () => removeEventListener('popstate', back);
   }, []);
+
+  // Tell keyboards and screen readers that the page has changed.
+  const shown = useRef(screen);
+  useEffect(() => {
+    document.title = TITLES[screen];
+    if (shown.current === screen) return;
+    shown.current = screen;
+    const heading = document.querySelector('h1');
+    heading?.setAttribute('tabindex', '-1');
+    heading?.focus();
+  }, [screen]);
+
+  const keepResults = useCallback((results: TrialResult[]) => setTested({ rule, results }), [rule]);
 
   const go = useCallback((next: Screen) => {
     history.pushState({ screen: next }, '');
@@ -44,10 +65,10 @@ export function App() {
   if (screen === 'desk') {
     return <Desk crash={crash} rule={rule} onRule={setRule} onRun={() => go('tests')} onLeave={() => go('floor')} />;
   }
-  if (screen === 'tests' || !results) {
+  if (screen === 'tests' || !tested) {
     return (
-      <Trials book={book.current} rule={rule} onResults={setResults} onVerdict={() => go('verdict')} onChange={() => go('desk')} />
+      <Trials book={book.current} rule={rule} onResults={keepResults} onVerdict={() => go('verdict')} onChange={() => go('desk')} />
     );
   }
-  return <Verdict book={book.current} rule={rule} results={results} onChange={() => go('desk')} onLeave={() => go('floor')} />;
+  return <Verdict book={book.current} rule={tested.rule} results={tested.results} onChange={() => go('desk')} onLeave={() => go('floor')} />;
 }
