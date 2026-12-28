@@ -1,0 +1,175 @@
+.page {
+  display: flex;
+  flex-direction: column;
+  height: 100dvh;
+  min-height: 620px;
+  padding: 32px 40px 28px;
+  gap: 20px;
+}
+
+.top {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+}
+
+.top h1 {
+  font-size: clamp(34px, 3.8vw, 60px);
+  font-weight: 800;
+  font-stretch: 75%;
+  line-height: 0.95;
+  letter-spacing: -0.01em;
+}
+
+.rule {
+  max-width: 44em;
+  margin-top: 10px;
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+  flex: none;
+}
+
+.clock {
+  font: 600 30px / 60px var(--measured);
+}
+
+/* One column for each kind of crash. */
+.grid {
+  display: grid;
+  flex: 1;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0 22px;
+  min-height: 0;
+}
+
+.kind {
+  display: grid;
+  grid-template-rows: auto repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  min-width: 0;
+  min-height: 0;
+}
+
+.kind h2 {
+  font-size: 19px;
+  font-weight: 700;
+}
+
+.test {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+}
+
+.test canvas {
+  flex: 1;
+  width: 100%;
+  min-height: 0;
+  background: #e6e9e8;
+}
+
+.test figcaption {
+  display: flex;
+  gap: 8px;
+  min-height: 20px;
+  padding-top: 4px;
+  font-size: 14px;
+  line-height: 16px;
+  white-space: nowrap;
+}
+
+.test b {
+  font-weight: 800;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 28px;
+  font-size: 15px;
+}
+
+.key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.key svg {
+  flex: none;
+}
+
+@media (max-width: 1099px) {
+  .why {
+    display: none;
+  }
+}
+
+/* Phones: one row for each kind, so all 20 are in view together. */
+@media (max-width: 719px) {
+  .page {
+    min-height: 560px;
+    padding: 16px 20px max(12px, env(safe-area-inset-bottom));
+    gap: 10px;
+  }
+
+  .top {
+    display: contents;
+  }
+
+  .top h1 {
+    font-size: 30px;
+  }
+
+  .rule {
+    margin-top: 4px;
+    font-size: 14px;
+  }
+
+  .actions {
+    order: 3;
+    gap: 16px;
+  }
+
+  .clock {
+    line-height: 54px;
+  }
+
+  .grid {
+    grid-template-columns: 1fr;
+    grid-template-rows: repeat(5, minmax(0, 1fr));
+    gap: 6px;
+  }
+
+  .kind {
+    grid-template-rows: auto minmax(0, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2px 8px;
+  }
+
+  .kind h2 {
+    grid-column: 1 / -1;
+    font-size: 14px;
+  }
+
+  .test figcaption {
+    min-height: 15px;
+    padding-top: 1px;
+    font-size: 12px;
+    line-height: 14px;
+  }
+
+  .key {
+    order: 2;
+    gap: 2px 14px;
+    font-size: 12px;
+  }
+}

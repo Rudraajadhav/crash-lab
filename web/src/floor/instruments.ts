@@ -39,7 +39,7 @@ export function drawInstruments(ctx: CanvasRenderingContext2D, scene: Scene) {
 }
 
 /** Drawn on its own layer above the crowd, so the crowd passes behind it. */
-export function drawTape(ctx: CanvasRenderingContext2D, scene: Scene) {
+export function drawTape(ctx: CanvasRenderingContext2D, scene: Pick<Scene, 'stage' | 'view' | 'compact'>) {
   const { stage, view, compact } = scene;
   const width = tapeWidth(compact);
   const left = stage.width - width;
@@ -117,7 +117,7 @@ function drawSides(ctx: CanvasRenderingContext2D, scene: Scene) {
 }
 
 /** A quartered crash-test target, centred on the moment it marks. */
-function drawTarget(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) {
+export function drawTarget(ctx: CanvasRenderingContext2D, x: number, y: number, radius: number) {
   ctx.beginPath();
   ctx.arc(x, y, radius + 2, 0, Math.PI * 2);
   ctx.fillStyle = INK;

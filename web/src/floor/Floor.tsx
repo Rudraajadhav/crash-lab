@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
+import type { LastCrash } from '../bench/protocol';
+import buttons from '../ui/buttons.module.css';
 import { Director, type ShowState } from './director';
 import css from './Floor.module.css';
 
@@ -19,7 +21,8 @@ function readAddress() {
 
 const opening: ShowState = { act: 'loading', paused: false, slow: false, frame: 0, verdict: '', summary: '' };
 
-export function Floor() {
+/** `onTry` is called with the crash just seen, when the visitor wants to stop it. */
+export function Floor({ onTry }: { onTry: (crash: LastCrash) => void }) {
   const crowd = useRef<HTMLDivElement>(null);
   const under = useRef<HTMLCanvasElement>(null);
   const over = useRef<HTMLCanvasElement>(null);
@@ -88,21 +91,24 @@ export function Floor() {
             <p className={css.summary}>The market could not start. Reload the page, or try a newer browser.</p>
           ) : finished ? (
             <>
-              <button className={css.primary} onClick={() => director.current?.watchAgain()}>
+              <button className={buttons.primary} onClick={() => onTry(director.current!.lastCrash())}>
+                Set your own rule
+              </button>
+              <button className={buttons.secondary} onClick={() => director.current?.watchAgain()}>
                 Watch it again
               </button>
-              <button className={css.secondary} onClick={() => director.current?.newMarket()}>
+              <button className={buttons.secondary} onClick={() => director.current?.newMarket()}>
                 New market
               </button>
             </>
           ) : (
             <>
               {act !== 'crash' && (
-                <button className={css.primary} disabled={act === 'loading'} onClick={() => director.current?.crash()}>
+                <button className={buttons.primary} disabled={act === 'loading'} onClick={() => director.current?.crash()}>
                   Crash it
                 </button>
               )}
-              <button className={css.secondary} disabled={act === 'loading'} onClick={() => director.current?.togglePause()}>
+              <button className={buttons.secondary} disabled={act === 'loading'} onClick={() => director.current?.togglePause()}>
                 {paused ? 'Play' : 'Pause'}
               </button>
               {act === 'crash' && (

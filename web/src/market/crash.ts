@@ -53,11 +53,14 @@ export function tellStory(ticks: TickSummary[], crashTick: number, traders: numb
   };
 }
 
-/** The giant has finished and the price has stopped making new lows. */
+/** How long we watch a crash. The giant sells for 100 ticks, and in
+ *  270 of the 280 seeds we tried the lowest of these 170 ticks was not among
+ *  the last 15, so we rarely stop mid-fall. The desk uses the same length, so
+ *  both screens agree about how far the price fell. */
+export const CRASH_TICKS = 170;
+
 export function isOver(story: CrashStory, now: number): boolean {
-  const sinceStart = now - story.startTick;
-  if (sinceStart < 110) return false; // the giant is still selling until 100
-  return now - story.lowTick > 25 || sinceStart > 260;
+  return now - story.startTick >= CRASH_TICKS - 1;
 }
 
 const whole = new Intl.NumberFormat('en-GB', { maximumFractionDigits: 0 });

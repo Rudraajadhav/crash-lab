@@ -3,7 +3,7 @@
   --ink: #16181a;
   --buyers: #1746d1;
   --sellers: #e5402a;
-  /* Reserved for the visitor's own rules (PRD section 8). Not used yet. */
+  /* Only ever used for the visitor's own rule (PRD section 8). */
   --test-yellow: #ffc800;
 
   --text: 'Archivo Variable', 'Arial', sans-serif;

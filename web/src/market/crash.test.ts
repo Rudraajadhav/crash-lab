@@ -1,5 +1,5 @@
 import { describe as group, expect, it } from 'vitest';
-import { describe, headline, isOver, tellStory, type TickSummary } from './crash';
+import { CRASH_TICKS, describe, headline, isOver, tellStory, type TickSummary } from './crash';
 
 // price, panicking, buyersNear for each tick from 0
 const series = (rows: [number, number, number][]): TickSummary[] =>
@@ -38,9 +38,8 @@ group('tellStory', () => {
 
 group('isOver', () => {
   const story = tellStory(series([...calm, [70, 0, 0], [90, 0, 0]]), 5, 1000)!;
-  it('waits for the giant to finish, then for the price to stop falling', () => {
-    expect(isOver(story, 60)).toBe(false);
-    expect(isOver(story, 130)).toBe(true);
-    expect(isOver({ ...story, lowTick: 125 }, 130)).toBe(false);
+  it('watches every crash for the same number of ticks', () => {
+    expect(isOver(story, 5 + CRASH_TICKS - 2)).toBe(false);
+    expect(isOver(story, 5 + CRASH_TICKS - 1)).toBe(true);
   });
 });

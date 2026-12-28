@@ -1,0 +1,67 @@
+.primary,
+.secondary {
+  height: 60px;
+  border: 3px solid var(--ink);
+  border-radius: 0;
+  font: 700 20px / 1 var(--text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.primary {
+  padding: 0 32px;
+  background: var(--ink);
+  color: var(--concrete);
+}
+
+.secondary {
+  padding: 0 20px;
+  background: var(--concrete);
+  color: var(--ink);
+}
+
+.primary:active:enabled,
+.secondary:active:enabled {
+  transform: translateY(2px);
+}
+
+.primary:disabled,
+.secondary:disabled {
+  cursor: default;
+  opacity: 0.45;
+}
+
+.primary:focus-visible,
+.secondary:focus-visible {
+  outline: 3px solid var(--buyers);
+  outline-offset: 3px;
+}
+
+/* Words you can click, for the way back. */
+.plain {
+  height: 44px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font: 600 16px / 1 var(--text);
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  cursor: pointer;
+}
+
+.plain:focus-visible {
+  outline: 3px solid var(--buyers);
+  outline-offset: 3px;
+}
+
+@media (max-width: 719px) {
+  .primary,
+  .secondary {
+    flex: 1 0 auto;
+    height: 54px;
+    padding: 0 16px;
+    font-size: 18px;
+  }
+}

@@ -1,6 +1,7 @@
 // Runs the show: takes ticks from the market, decides how fast time passes,
 // and draws every layer.
 
+import type { LastCrash } from '../bench/protocol';
 import { describe, headline, isOver, tellStory, type CrashStory, type TickSummary } from '../market/crash';
 import { MarketFeed } from '../market/feed';
 import type { Frame } from '../market/protocol';
@@ -104,6 +105,11 @@ export class Director {
   watchAgain() {
     if (this.crashTick === null) return;
     this.open(this.crashTick, Math.max(1, this.crashTick - REPLAY_LEAD));
+  }
+
+  /** Only call once a crash has happened. */
+  lastCrash(): LastCrash {
+    return { seed: this.seed, traders: this.options.traders, crashTick: this.crashTick! };
   }
 
   newMarket() {

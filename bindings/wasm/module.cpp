@@ -9,6 +9,8 @@
 #include <vector>
 
 #include "crashlab/market.hpp"
+#include "crashlab/metrics.hpp"
+#include "crashlab/score.hpp"
 
 using namespace crashlab;
 using emscripten::typed_memory_view;
@@ -19,8 +21,8 @@ namespace {
 class BrowserMarket {
 public:
     // crash_tick < 0 means no crash is planned.
-    BrowserMarket(int seed, int traders, int giant_shares_pct, int giant_sell_ticks, int crash_tick)
-        : market_(make_config(seed, traders, giant_shares_pct, giant_sell_ticks, crash_tick)) {
+    BrowserMarket(int seed, int traders, int giant_shares_pct, int giant_sell_ticks, int crash_tick, Rules rules)
+        : market_(make_config(seed, traders, giant_shares_pct, giant_sell_ticks, crash_tick, rules)) {
         // Every trader is one figure on screen. Market makers wait on both
         // sides at once, so each gets a second figure for their sell order.
         const auto& all = market_.traders();
@@ -69,16 +71,20 @@ public:
     int tick() const { return market_.tick(); }
     int price() const { return static_cast<int>(market_.history().back().price); }
     int panicking_count() const { return market_.history().back().panicking; }
+    bool halted() const { return market_.history().back().halted; }
+    bool ban_active() const { return market_.history().back().ban_active; }
     std::string trade_hash() const { return std::to_string(market_.trade_hash()); }
 
 private:
-    static Config make_config(int seed, int traders, int giant_shares_pct, int giant_sell_ticks, int crash_tick) {
+    static Config make_config(int seed, int traders, int giant_shares_pct, int giant_sell_ticks, int crash_tick,
+                              Rules rules) {
         Config config;
         config.seed = static_cast<std::uint64_t>(seed);
         config.traders = traders;
         config.giant_shares_pct = giant_shares_pct;
         config.giant_sell_ticks = giant_sell_ticks;
         config.ticks = 1'000'000;  // the landing page never runs out
+        config.rules = rules;
         if (crash_tick >= 0) {
             config.crash = CrashType::GiantSeller;
             config.crash_tick = crash_tick;
@@ -96,11 +102,102 @@ private:
     int buyers_near_ = 0;
 };
 
+// One whole session with exactly the experiments' settings (1,000 traders,
+// 2,000 ticks), scored with the frozen score. Used for the crash tests.
+class Trial {
+public:
+    // `crash` and `halt_fear` are the positions in CrashType and HaltFear.
+    Trial(int seed, int crash, int halt_fear, Rules rules) {
+        Config config;
+        config.seed = static_cast<std::uint64_t>(seed);
+        config.crash = static_cast<CrashType>(crash);
+        config.halt_fear = static_cast<HaltFear>(halt_fear);
+        config.rules = rules;
+        Market market(config);
+        market.run();
+        for (const TickRecord& r : market.history()) {
+            prices_.push_back(static_cast<std::int32_t>(r.price));
+            fair_.push_back(static_cast<std::int32_t>(r.fair_value));
+            halted_.push_back(r.halted);
+            banned_.push_back(r.ban_active);
+        }
+        metrics_ = measure(market);
+        hash_ = market.trade_hash();
+    }
+
+    val prices() const { return val(typed_memory_view(prices_.size(), prices_.data())); }
+    val fair() const { return val(typed_memory_view(fair_.size(), fair_.data())); }
+    val halted() const { return val(typed_memory_view(halted_.size(), halted_.data())); }
+    val banned() const { return val(typed_memory_view(banned_.size(), banned_.data())); }
+
+    int overshoot_bps() const { return metrics_.overshoot_bps; }
+    int recovery_ticks() const { return metrics_.recovery_ticks; }
+    int halted_ticks() const { return metrics_.halted_ticks; }
+    int orders_blocked() const { return static_cast<int>(metrics_.orders_blocked); }
+    double cost() const { return score::cost(metrics_); }
+    std::string trade_hash() const { return std::to_string(hash_); }
+
+    // How much of the cost comes from each measure, so the site can say why a
+    // rule won or lost. Each one is the cost of a session with only that measure.
+    double fall_cost() const { return only([](auto& m, auto& all) { m.overshoot_bps = all.overshoot_bps; }); }
+    double recovery_cost() const { return only([](auto& m, auto& all) { m.recovery_ticks = all.recovery_ticks; }); }
+    double difficulty_cost() const { return only([](auto& m, auto& all) { m.spread_bps_x100 = all.spread_bps_x100; }); }
+    double interference_cost() const {
+        return only([](auto& m, auto& all) {
+            m.halted_ticks = all.halted_ticks;
+            m.orders_blocked = all.orders_blocked;
+            m.orders_sent = all.orders_sent;
+        });
+    }
+
+private:
+    template <typename Copy>
+    double only(Copy copy) const {
+        SessionMetrics m;
+        m.ticks = metrics_.ticks;
+        copy(m, metrics_);
+        return score::cost(m);
+    }
+
+    std::vector<std::int32_t> prices_;
+    std::vector<std::int32_t> fair_;
+    std::vector<std::uint8_t> halted_;
+    std::vector<std::uint8_t> banned_;
+    SessionMetrics metrics_;
+    std::uint64_t hash_ = 0;
+};
+
 }  // namespace
 
 EMSCRIPTEN_BINDINGS(crashlab) {
+    emscripten::value_object<Rules>("Rules")
+        .field("haltFallBps", &Rules::halt_fall_bps)
+        .field("window", &Rules::window)
+        .field("haltLength", &Rules::halt_length)
+        .field("maxHalts", &Rules::max_halts)
+        .field("banAlways", &Rules::ban_always)
+        .field("banFallBps", &Rules::ban_fall_bps)
+        .field("banLength", &Rules::ban_length);
+
+    emscripten::class_<Trial>("Trial")
+        .constructor<int, int, int, Rules>()
+        .function("prices", &Trial::prices)
+        .function("fair", &Trial::fair)
+        .function("halted", &Trial::halted)
+        .function("banned", &Trial::banned)
+        .function("overshootBps", &Trial::overshoot_bps)
+        .function("recoveryTicks", &Trial::recovery_ticks)
+        .function("haltedTicks", &Trial::halted_ticks)
+        .function("ordersBlocked", &Trial::orders_blocked)
+        .function("cost", &Trial::cost)
+        .function("fallCost", &Trial::fall_cost)
+        .function("recoveryCost", &Trial::recovery_cost)
+        .function("difficultyCost", &Trial::difficulty_cost)
+        .function("interferenceCost", &Trial::interference_cost)
+        .function("tradeHash", &Trial::trade_hash);
+
     emscripten::class_<BrowserMarket>("BrowserMarket")
-        .constructor<int, int, int, int, int>()
+        .constructor<int, int, int, int, int, Rules>()
         .function("step", &BrowserMarket::step)
         .function("crash", &BrowserMarket::crash)
         .function("look", &BrowserMarket::look)
@@ -113,5 +210,7 @@ EMSCRIPTEN_BINDINGS(crashlab) {
         .function("tick", &BrowserMarket::tick)
         .function("price", &BrowserMarket::price)
         .function("panickingCount", &BrowserMarket::panicking_count)
+        .function("halted", &BrowserMarket::halted)
+        .function("banActive", &BrowserMarket::ban_active)
         .function("tradeHash", &BrowserMarket::trade_hash);
 }

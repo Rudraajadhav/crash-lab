@@ -1,0 +1,237 @@
+.page {
+  height: 100dvh;
+  overflow-y: auto;
+  padding: 32px 40px 28px;
+}
+
+.inside {
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 32px 64px;
+  max-width: 1500px;
+  min-height: 100%;
+}
+
+.result {
+  display: flex;
+  flex-direction: column;
+}
+
+.result h1 {
+  font-size: clamp(44px, 5.4vw, 88px);
+  font-weight: 800;
+  font-stretch: 70%;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+}
+
+.scores {
+  display: flex;
+  gap: 40px;
+  margin-top: 28px;
+}
+
+.scores dt {
+  font-size: 18px;
+  font-weight: 600;
+}
+
+.scores dd {
+  margin: 6px 0 0;
+  padding: 0 0 2px;
+  font: 600 clamp(38px, 3.9vw, 60px) / 1.1 var(--measured);
+}
+
+.scores .mine {
+  margin-left: -10px;
+  padding: 0 10px 2px;
+  background: var(--test-yellow);
+}
+
+/* ---- The tape ---- */
+.tape {
+  position: relative;
+  margin: 30px 0 26px;
+}
+
+.strip {
+  position: relative;
+  height: 44px;
+  border: 2px solid var(--ink);
+}
+
+.strip i {
+  position: absolute;
+  top: 0;
+  width: 2px;
+  height: 12px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+.strip i[data-zero] {
+  height: 100%;
+}
+
+.strip i span {
+  position: absolute;
+  top: 17px;
+  left: 0;
+  font: 500 12px / 1 var(--measured);
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.strip i[data-zero] span {
+  padding: 2px 4px;
+  background: var(--concrete);
+}
+
+.you,
+.ai {
+  position: relative;
+  width: 0;
+  height: 34px;
+  border-left: 4px solid var(--ink);
+  margin-left: -2px;
+}
+
+.you span,
+.ai span {
+  position: absolute;
+  left: -4px;
+  padding: 5px 10px;
+  background: var(--ink);
+  color: var(--concrete);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.none {
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  height: 34px;
+  border-left: 2px solid var(--ink);
+  margin-left: -1px;
+}
+
+.none span {
+  position: absolute;
+  right: 0;
+  bottom: 0;
+  padding: 5px 8px;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.you span {
+  top: 0;
+  background: var(--test-yellow);
+  color: var(--ink);
+  box-shadow: inset 0 0 0 2px var(--ink);
+}
+
+.ai span {
+  bottom: 0;
+}
+
+.you .toLeft,
+.ai .toLeft {
+  left: auto;
+  right: 0;
+}
+
+.text {
+  max-width: 34em;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.text + .text {
+  margin-top: 12px;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 16px;
+  margin-top: auto;
+  padding-top: 28px;
+}
+
+/* ---- The best and the worst test ---- */
+.tests {
+  display: grid;
+  grid-template-rows: 1fr 1fr auto;
+  gap: 24px;
+  min-height: 0;
+}
+
+.test {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  margin: 0;
+}
+
+.test h2 {
+  font-size: 24px;
+  font-weight: 800;
+}
+
+.test canvas {
+  flex: 1 1 170px; /* a fixed start size, or the canvas would keep growing */
+  width: 100%;
+  min-height: 170px;
+  margin: 10px 0;
+  background: #e6e9e8;
+}
+
+.test figcaption {
+  font-size: 17px;
+  line-height: 1.4;
+}
+
+@media (max-width: 899px) {
+  .inside {
+    display: block;
+  }
+
+  .actions {
+    margin: 0 0 32px;
+  }
+
+  .test canvas {
+    flex: none;
+    height: 220px;
+  }
+
+  .tests {
+    display: flex;
+    flex-direction: column;
+  }
+}
+
+@media (max-width: 719px) {
+  .page {
+    padding: 20px 20px max(20px, env(safe-area-inset-bottom));
+  }
+
+  .scores {
+    margin-top: 18px;
+  }
+
+  .tape {
+    margin: 24px 0 20px;
+  }
+
+  .text,
+  .test figcaption {
+    font-size: 16px;
+  }
+}

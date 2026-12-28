@@ -1,0 +1,90 @@
+/* A strip of measuring tape with a heavy ink block that slides along it. */
+.ruler {
+  --block: 20px;
+  display: block;
+}
+
+.heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  font-size: 17px;
+  font-weight: 600;
+}
+
+.value {
+  font: 600 19px / 1 var(--measured);
+  white-space: nowrap;
+}
+
+.tape {
+  position: relative;
+  height: 40px;
+  margin-top: 8px;
+  border: 2px solid var(--ink);
+  background: var(--concrete);
+}
+
+/* Marks line up with the middle of the block at each position. */
+.marks {
+  position: absolute;
+  inset: 0 calc(var(--block) / 2);
+  overflow: visible;
+  width: calc(100% - var(--block));
+  height: 100%;
+}
+
+.input {
+  position: absolute;
+  inset: -2px 0;
+  width: 100%;
+  height: calc(100% + 4px);
+  margin: 0;
+  appearance: none;
+  background: none;
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.input:active {
+  cursor: grabbing;
+}
+
+.input::-webkit-slider-runnable-track {
+  height: 100%;
+}
+
+.input::-webkit-slider-thumb {
+  appearance: none;
+  width: var(--block);
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--test-yellow), var(--test-yellow)) center / 3px 18px no-repeat var(--ink);
+}
+
+.input::-moz-range-thumb {
+  width: var(--block);
+  height: 100%;
+  border: 0;
+  border-radius: 0;
+  background: linear-gradient(var(--test-yellow), var(--test-yellow)) center / 3px 18px no-repeat var(--ink);
+}
+
+.input:focus-visible {
+  outline: 3px solid var(--buyers);
+  outline-offset: 4px;
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 5px;
+  font: 500 12px / 1 var(--measured);
+}
+
+/* Not in use, because this part of the rule is off. */
+.idle {
+  opacity: 0.4;
+}
