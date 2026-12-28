@@ -57,7 +57,11 @@ def describe(rule):
         parts.append("never allow short selling")
     elif rule.get("ban_fall_bps"):
         parts.append(f"ban shorts {rule['ban_length']} ticks after a {rule['ban_fall_bps'] / 100:.1f}% fall")
-    return "; ".join(parts) + f" (over {rule.get('window')} ticks)" if parts else "no rule"
+    if not parts:
+        return "no rule"
+    if rule.get("halt_fall_bps") or rule.get("ban_fall_bps"):
+        parts[-1] += f" (falls measured over {rule['window']} ticks)"
+    return "; ".join(parts)
 
 
 def run_one(job):
