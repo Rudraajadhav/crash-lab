@@ -1,24 +1,34 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { LastCrash, TrialResult } from './bench/protocol';
+import { Board } from './board/Board';
 import { Desk } from './desk/Desk';
 import { Floor } from './floor/Floor';
 import { NO_RULE, type Rule } from './rules/rule';
 import { TrialBook } from './trials/book';
 import { Trials } from './trials/Trials';
+import { PAGES, type PageName } from './ui/Page';
 import { Verdict } from './verdict/Verdict';
 
-type Screen = 'floor' | 'desk' | 'tests' | 'verdict';
+type Screen = 'floor' | 'desk' | 'tests' | 'verdict' | PageName;
 
 const TITLES: Record<Screen, string> = {
   floor: 'Crash Lab',
   desk: 'Set your rule | Crash Lab',
   tests: '20 crash tests | Crash Lab',
   verdict: 'The verdict | Crash Lab',
+  leaderboard: 'Leaderboard | Crash Lab',
 };
 
-/** The four screens, in order. The browser's Back button walks back through them. */
+/** The pages for reading have their own addresses, such as /#leaderboard. */
+const fromAddress = (): Screen => {
+  const name = location.hash.slice(1);
+  return name in PAGES ? (name as PageName) : 'floor';
+};
+
+/** Four screens in order, and the pages for reading. The browser's Back button
+ *  walks back through all of them. */
 export function App() {
-  const [screen, setScreen] = useState<Screen>('floor');
+  const [screen, setScreen] = useState<Screen>(fromAddress);
   const [crash, setCrash] = useState<LastCrash | null>(null);
   const [rule, setRule] = useState<Rule>(NO_RULE);
   // Kept together, so a score can never be shown beside a different rule.
@@ -26,8 +36,9 @@ export function App() {
   const book = useRef<TrialBook | null>(null);
 
   useEffect(() => {
-    history.replaceState({ screen: 'floor' }, '');
-    const back = (event: PopStateEvent) => setScreen((event.state?.screen as Screen) ?? 'floor');
+    history.replaceState({ screen: fromAddress() }, '');
+    // Links to pages arrive here too, without a saved screen.
+    const back = (event: PopStateEvent) => setScreen((event.state?.screen as Screen) ?? fromAddress());
     addEventListener('popstate', back);
     return () => removeEventListener('popstate', back);
   }, []);
@@ -60,6 +71,7 @@ export function App() {
     [go],
   );
 
+  if (screen === 'leaderboard') return <Board />;
   // Going forward in the browser after a reload can land here with nothing to show.
   if (screen === 'floor' || !crash || !book.current) return <Floor onTry={openDesk} />;
   if (screen === 'desk') {

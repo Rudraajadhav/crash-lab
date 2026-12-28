@@ -1,0 +1,7 @@
+# Settings for the Supabase command line tool. No secrets here.
+project_id = "crash-lab"
+
+[functions.submit]
+# Visitors have no accounts. The function checks the site's publishable key itself.
+verify_jwt = false
+import_map = "./functions/submit/deno.json"

@@ -1,0 +1,58 @@
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# This runs code from pull requests, so it gets no secrets and can change nothing.
+permissions:
+  contents: read
+
+jobs:
+  engine:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+
+      # The golden hashes here were made on a Mac. If they match on Linux, in
+      # WebAssembly and in Python, the engine gives the same result everywhere.
+      - name: Native build, with memory checks
+        run: cmake --preset debug && cmake --build --preset debug -j 4 && ctest --preset debug -j 4
+      - name: Native build, optimised
+        run: cmake --preset release && cmake --build --preset release -j 4 && ctest --preset release -j 4
+      - name: Python module
+        run: |
+          python -m venv .venv
+          .venv/bin/pip install -r research/requirements.txt
+          cmake --preset python && cmake --build --preset python -j 4
+          .venv/bin/python -m pytest research/tests
+      - name: WebAssembly build
+        run: |
+          git clone --depth 1 https://github.com/emscripten-core/emsdk.git ~/emsdk
+          ~/emsdk/emsdk install 7.0.5 && ~/emsdk/emsdk activate 7.0.5
+          source ~/emsdk/emsdk_env.sh
+          cmake --preset wasm && cmake --build --preset wasm -j 4 && ctest --preset wasm -j 4
+
+  website:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test
+      - run: npm run e2e # builds the site first, and uses the Chrome on the runner

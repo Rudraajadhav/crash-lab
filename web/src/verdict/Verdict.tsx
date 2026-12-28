@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { TrialResult } from '../bench/protocol';
+import { Join } from '../board/Join';
 import { AI_RULE, AI_TEST_SCORE, canHalt, inWords, type Rule } from '../rules/rule';
 import { drawCell, LAST_TICK, scaleFor, type Scale } from '../trials/cell';
 import { Key } from '../trials/Key';
@@ -146,6 +147,7 @@ export function Verdict({ book, rule, results, onChange, onLeave }: Props) {
             </button>
           </div>
           <p role="status">{problem}</p>
+          <Join rule={rule} score={mine} />
         </div>
 
         <div className={css.tests}>

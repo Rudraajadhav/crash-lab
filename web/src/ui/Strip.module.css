@@ -1,0 +1,75 @@
+.strip,
+.ruler {
+  position: relative;
+  display: block;
+  height: 28px;
+  margin: 0 8px;
+}
+
+.strip i,
+.ruler i {
+  position: absolute;
+  transition: left 300ms, right 300ms;
+}
+
+.zero {
+  top: -100px; /* runs on through the rows above and below */
+  bottom: -100px;
+  width: 2px;
+  margin-left: -1px;
+  background: var(--ink);
+  opacity: 0.35;
+}
+
+.interval {
+  top: 8px;
+  height: 12px;
+  border: 2px solid var(--ink);
+  background: var(--concrete);
+}
+
+.mark {
+  top: 0;
+  width: 6px;
+  height: 28px;
+  margin-left: -3px;
+  background: var(--ink);
+}
+
+/* Off the end of the tape: an arrow instead of a mark. */
+.beyond {
+  top: 5px;
+  border: 9px solid transparent;
+  border-right: 14px solid var(--ink);
+  border-left: 0;
+  margin-left: -8px;
+}
+
+.ruler i {
+  bottom: 0;
+  width: 2px;
+  height: 10px;
+  margin-left: -1px;
+  background: var(--ink);
+}
+
+.ruler span {
+  position: absolute;
+  bottom: 13px;
+  font: 500 12px / 1 var(--measured);
+  transform: translateX(-50%);
+}
+
+/* On phones the tape has its own line, so the zero line stays inside it. */
+@media (max-width: 719px) {
+  .zero {
+    top: 0;
+    bottom: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strip i {
+    transition: none;
+  }
+}

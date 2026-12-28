@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import type { LastCrash } from '../bench/protocol';
 import buttons from '../ui/buttons.module.css';
+import { PageLinks } from '../ui/Page';
 import { Director, type ShowState } from './director';
 import css from './Floor.module.css';
 
@@ -64,12 +65,6 @@ export function Floor({ onTry }: { onTry: (crash: LastCrash) => void }) {
         <canvas ref={over} className={css.layer} />
       </div>
 
-      <p className={css.name}>
-        <strong>Crash Lab</strong>
-        {traders.toLocaleString('en-GB')} simulated traders. It does not predict real markets and is not investment
-        advice.
-      </p>
-
       <div ref={words} className={css.words}>
         {finished && (
           <p className={css.still}>
@@ -120,6 +115,18 @@ export function Floor({ onTry }: { onTry: (crash: LastCrash) => void }) {
             </>
           )}
         </div>
+      </div>
+
+      {/* Last, so the first Tab still lands on "Crash it". */}
+      <div className={css.name}>
+        <p>
+          <strong>Crash Lab</strong>
+          {traders.toLocaleString('en-GB')} simulated traders. It does not predict real markets and is not investment
+          advice.
+        </p>
+        <nav className={css.links} aria-label="Pages">
+          <PageLinks />
+        </nav>
       </div>
     </main>
   );

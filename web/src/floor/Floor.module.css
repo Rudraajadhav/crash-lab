@@ -44,6 +44,24 @@
   font-weight: 800;
 }
 
+.links {
+  display: flex;
+  gap: 18px;
+}
+
+.links a {
+  padding: 8px 0;
+  color: inherit;
+  font-weight: 600;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.links a:focus-visible {
+  outline: 3px solid var(--buyers);
+  outline-offset: 2px;
+}
+
 .still {
   display: flex;
   align-items: baseline;
@@ -148,7 +166,6 @@
 
   .name {
     position: static;
-    order: 1; /* below the sheet, so the crowd comes first */
     max-width: none;
     padding: 0 20px max(12px, env(safe-area-inset-bottom));
     font-size: 13px;
