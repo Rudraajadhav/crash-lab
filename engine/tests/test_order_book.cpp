@@ -151,6 +151,16 @@ TEST_CASE("A trader never trades with themself: the older order is cancelled") {
     CHECK(book.order_count() == 0);
 }
 
+TEST_CASE("Waiting orders are visited best price first, then oldest first") {
+    OrderBook book;
+    book.submit_limit(alice, Side::Buy, 98, 1);
+    book.submit_limit(bob, Side::Buy, 99, 2);
+    book.submit_limit(carol, Side::Buy, 99, 3);
+    std::vector<TraderId> seen;
+    book.for_each_waiting(Side::Buy, [&](Price, TraderId trader, Quantity) { seen.push_back(trader); });
+    CHECK(seen == std::vector<TraderId>{bob, carol, alice});
+}
+
 TEST_CASE("Bad orders are rejected and leave the book alone") {
     OrderBook book;
     CHECK_FALSE(book.submit_limit(alice, Side::Buy, 0, 10).accepted);

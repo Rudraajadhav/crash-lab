@@ -47,6 +47,18 @@ if(CRASHLAB_PYTHON)
   target_link_libraries(crashlab PRIVATE crashlab_engine)
 endif()
 
+# ---- Browser module: web/src/engine/crashlab.{js,wasm} ----
+if(EMSCRIPTEN)
+  add_executable(crashlab_web bindings/wasm/module.cpp)
+  target_link_libraries(crashlab_web PRIVATE crashlab_engine)
+  target_link_options(crashlab_web PRIVATE
+    -lembind -sMODULARIZE=1 -sEXPORT_ES6=1 -sENVIRONMENT=web,worker,node
+    -sALLOW_MEMORY_GROWTH=1)
+  set_target_properties(crashlab_web PROPERTIES
+    OUTPUT_NAME crashlab
+    RUNTIME_OUTPUT_DIRECTORY ${CMAKE_SOURCE_DIR}/web/src/engine)
+endif()
+
 # ---- Tests ----
 include(CTest)
 if(BUILD_TESTING)

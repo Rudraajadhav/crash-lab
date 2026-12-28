@@ -51,6 +51,10 @@ public:
     void step();  // advance one tick
     void run();   // run to the end of the session
 
+    // Start a crash at the next tick, for the website's crash button. Gives
+    // exactly the same result as setting crash and crash_tick in the config.
+    void trigger_crash(CrashType type);
+
     int tick() const { return tick_; }
     const std::vector<Trader>& traders() const { return traders_; }
     const std::vector<TickRecord>& history() const { return history_; }

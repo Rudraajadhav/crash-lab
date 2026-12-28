@@ -223,6 +223,19 @@ TEST_CASE("A crash changes nothing before it starts, and neither does an unused 
     }
 }
 
+TEST_CASE("The crash button does exactly what a planned crash does") {
+    for (const CrashType crash : all_crashes) {
+        Market planned(session(16, crash));  // crashes at tick 500
+        planned.run();
+
+        Market pressed(session(16, CrashType::None));
+        for (int tick = 0; tick < 500; ++tick) pressed.step();
+        pressed.trigger_crash(crash);
+        pressed.run();
+        CHECK(pressed.trade_hash() == planned.trade_hash());
+    }
+}
+
 TEST_CASE("Settings that make no sense are refused") {
     Config config;
     config.noise_pct = 50;  // now adds up to 105

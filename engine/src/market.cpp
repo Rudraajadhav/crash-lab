@@ -40,7 +40,7 @@ Market::Market(const Config& config)
                 config.short_pct != 100) {
         throw std::invalid_argument("trader percentages must add up to 100");
     }
-    history_.reserve(static_cast<std::size_t>(config.ticks));
+    history_.reserve(static_cast<std::size_t>(std::min(config.ticks, 10'000)));
     create_traders();
 }
 
@@ -165,6 +165,11 @@ void Market::step() {
                                   book_.best_ask().value_or(0), panicking, tick_ < halt_until_,
                                   ban_active()});
     ++tick_;
+}
+
+void Market::trigger_crash(CrashType type) {
+    config_.crash = type;
+    config_.crash_tick = tick_;
 }
 
 void Market::start_crash() {

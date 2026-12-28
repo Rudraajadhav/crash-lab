@@ -45,6 +45,22 @@ public:
     std::optional<Price> best_bid() const;  // highest price a buyer offers
     std::optional<Price> best_ask() const;  // lowest price a seller accepts
     Quantity quantity_at(Side side, Price price) const;
+    // Visits every waiting order on one side: best price first, oldest first.
+    // Calls visit(price, trader, quantity).
+    template <typename Visit>
+    void for_each_waiting(Side side, Visit visit) const {
+        const auto walk = [&](const auto& levels) {
+            for (const auto& [price, queue] : levels) {
+                for (const Order& order : queue) visit(price, order.trader, order.quantity);
+            }
+        };
+        if (side == Side::Buy) {
+            walk(bids_);
+        } else {
+            walk(asks_);
+        }
+    }
+
     std::size_t order_count() const { return locations_.size(); }
 
 private:
