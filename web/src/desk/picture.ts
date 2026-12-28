@@ -148,15 +148,17 @@ export class Picture {
     const lowY = plot.y(this.low);
     ctx.fillStyle = INK;
     ctx.fillRect(lowX, lowY - 1, stage.nowX - lowX, 2);
-    drawTarget(ctx, lowX, lowY, compact ? 6 : 9);
-    this.tag(ctx, lowY);
+    // Not when the tag is already there: it points at the same moment.
+    const radius = compact ? 6 : 9;
+    if (this.tag(ctx, lowY) > lowX + radius + 2) drawTarget(ctx, lowX, lowY, radius);
     this.labels(plot, without, now);
 
     if (this.painter && this.crowd) this.painter.paint(this.crowd);
     drawTape(prepare(this.over).ctx, { stage, view, compact });
   }
 
-  private tag(ctx: CanvasRenderingContext2D, y: number) {
+  /** Returns where the tag begins. */
+  private tag(ctx: CanvasRenderingContext2D, y: number): number {
     const size = this.compact ? 11 : 15;
     ctx.font = `600 ${size}px ${MEASURED}`;
     const text = (this.low / 100).toFixed(2);
@@ -175,6 +177,7 @@ export class Picture {
     ctx.textAlign = 'left';
     ctx.textBaseline = 'middle';
     ctx.fillText(text, left + 7, y + 1);
+    return left;
   }
 
   private labels(plot: Plot, without: Rehearsal, now: Rehearsal) {

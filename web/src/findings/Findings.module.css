@@ -123,6 +123,25 @@
   font: 600 18px / 1 var(--measured);
 }
 
+/* The scale gets the whole width before its numbers start to touch. */
+@media (max-width: 999px) {
+  .head,
+  .row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    column-gap: 12px;
+    row-gap: 10px;
+  }
+
+  .head > *,
+  .row > :last-child {
+    grid-column: 1 / -1;
+  }
+
+  .number {
+    text-align: right;
+  }
+}
+
 @media (max-width: 719px) {
   .choose {
     display: block;
@@ -137,21 +156,8 @@
     min-height: 7.5em;
   }
 
-  .head,
-  .row {
-    grid-template-columns: minmax(0, 1fr) auto;
-    column-gap: 12px;
-    row-gap: 10px;
-  }
-
-  .head > *,
-  .row > :last-child {
-    grid-column: 1 / -1;
-  }
-
   .number {
     font-size: 22px;
-    text-align: right;
   }
 
   .number small {

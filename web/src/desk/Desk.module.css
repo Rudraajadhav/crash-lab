@@ -1,6 +1,6 @@
 .desk {
   display: grid;
-  grid-template-rows: minmax(300px, 1fr) auto;
+  grid-template-rows: minmax(240px, 1fr) auto;
   height: 100dvh;
   overflow-y: auto;
 }
@@ -24,7 +24,7 @@
 /* The regulator's desk itself: the one big piece of test yellow on the site. */
 .panel {
   display: grid;
-  grid-template: 'words controls' 1fr 'actions controls' auto / minmax(300px, 1.15fr) 3fr;
+  grid-template: 'words controls' 1fr 'actions controls' auto / minmax(390px, 1.15fr) 3fr;
   gap: 0 48px;
   padding: 30px 40px 28px;
   border-top: 4px solid var(--ink);
@@ -40,8 +40,9 @@
   font-size: clamp(34px, 3.4vw, 56px);
   font-weight: 800;
   font-stretch: 75%;
-  line-height: 0.95;
+  line-height: 1.02;
   letter-spacing: -0.01em;
+  text-wrap: balance;
 }
 
 .detail {
@@ -87,7 +88,7 @@
   line-height: 1.4;
 }
 
-@media (max-width: 1099px) {
+@media (max-width: 1199px) {
   .panel {
     grid-template: 'words' 'controls' 'actions' / 1fr;
     gap: 24px;
@@ -98,8 +99,38 @@
   }
 
   .detail {
-    min-height: 2.8em;
-    max-width: 46em;
+    min-height: 0;
+    margin-top: 8px;
+    max-width: 60em;
+  }
+
+  .controls {
+    gap: 24px;
+  }
+
+  /* Always in reach, however short the window. */
+  .actions {
+    position: sticky;
+    bottom: 0;
+    margin: 0 -40px;
+    padding: 14px 40px;
+    border-top: 3px solid var(--ink);
+    background: var(--test-yellow);
+  }
+}
+
+/* A short, wide window: everything still fits without scrolling. */
+@media (min-width: 1200px) and (max-height: 680px) {
+  .desk {
+    grid-template-rows: minmax(190px, 1fr) auto;
+  }
+
+  .panel {
+    padding: 18px 40px 16px;
+  }
+
+  .group {
+    gap: 10px;
   }
 }
 

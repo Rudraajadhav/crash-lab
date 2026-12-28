@@ -84,28 +84,36 @@ export function Floor({ onTry }: { onTry: (crash: LastCrash) => void }) {
       </div>
 
       <div ref={words} className={css.words}>
-        {finished && (
-          <p className={css.still}>
-            <span className={css.measured}>{String(frame).padStart(4, '0')}</span> The lowest point
-          </p>
-        )}
-        {finished ? (
-          <h1 className={css.verdict}>{verdict}</h1>
-        ) : moved !== null ? (
-          <h1 className={css.falling}>
-            <span>{moved > 0 ? 'Up' : 'Down'}</span> <span>{Math.abs(moved)}%</span>
-          </h1>
-        ) : (
-          <h1 className={css.headline}>
-            <span>This market</span> <span>is alive.</span> <span>Break it.</span>
-          </h1>
-        )}
-        <div aria-live="polite">{finished && <p className={css.summary}>{summary}</p>}</div>
-        {finished && <p className={css.question}>Could you have stopped it?</p>}
+        <div>
+          {finished && (
+            <p className={css.still}>
+              <span className={css.measured}>{String(frame).padStart(4, '0')}</span> The lowest point
+            </p>
+          )}
+          {finished ? (
+            <h1 className={css.verdict}>{verdict}</h1>
+          ) : moved !== null ? (
+            <h1 className={css.falling}>
+              {moved > 0 ? 'Up' : 'Down'} {Math.abs(moved)}%
+            </h1>
+          ) : (
+            <h1 className={css.headline}>
+              This market is alive. <span>Break it.</span>
+            </h1>
+          )}
+        </div>
+        <div className={css.told} aria-live="polite">
+          {finished && (
+            <>
+              <p>{summary}</p>
+              <p className={css.question}>Could you have stopped it?</p>
+            </>
+          )}
+        </div>
 
         <div className={css.controls}>
           {act === 'failed' ? (
-            <p className={css.summary}>The market could not start. Reload the page, or try a newer browser.</p>
+            <p className={css.failed}>The market could not start. Reload the page, or try a newer browser.</p>
           ) : finished ? (
             <>
               <button className={buttons.primary} onClick={() => onTry(director.current!.lastCrash())}>

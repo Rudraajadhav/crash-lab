@@ -48,6 +48,7 @@
   text-decoration: underline;
   text-decoration-thickness: 2px;
   text-underline-offset: 4px;
+  white-space: nowrap;
   cursor: pointer;
 }
 
@@ -63,5 +64,13 @@
     height: 54px;
     padding: 0 16px;
     font-size: 18px;
+  }
+}
+
+@media (max-width: 359px) {
+  .primary,
+  .secondary {
+    padding: 0 10px;
+    font-size: 16px;
   }
 }

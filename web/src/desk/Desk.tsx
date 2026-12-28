@@ -122,7 +122,7 @@ export function Desk({ crash, rule, onRule, onRun, onLeave }: Props) {
           <fieldset className={css.group}>
             <legend>Watch the price</legend>
             <Ruler
-              label="Falls measured over"
+              label="Measured over"
               control={CONTROLS.window}
               idle={!canHalt(rule) && rule.banFallBps === 0}
               {...ruler}

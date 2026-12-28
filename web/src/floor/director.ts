@@ -7,7 +7,7 @@ import { MarketFeed } from '../market/feed';
 import type { Frame } from '../market/protocol';
 import { calmView, crashView, follow, type View } from './camera';
 import { Crowd, type Stage } from './crowd';
-import { drawInstruments, drawLook, drawTape, type Scene } from './instruments';
+import { drawBuyersWaiting, drawInstruments, drawLook, drawTape, type Scene } from './instruments';
 import { createPainter, type CrowdPainter } from './painters';
 import { Sound } from './sound';
 
@@ -350,6 +350,7 @@ export class Director {
     this.painter.paint(this.crowd);
     const over = this.over.getContext('2d')!;
     drawTape(over, scene);
+    if (this.story) drawBuyersWaiting(over, scene);
     const look = this.look();
     if (look) drawLook(over, scene, look);
   }

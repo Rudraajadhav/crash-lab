@@ -21,7 +21,7 @@
   font-size: clamp(44px, 5.4vw, 88px);
   font-weight: 800;
   font-stretch: 70%;
-  line-height: 0.9;
+  line-height: 1;
   letter-spacing: -0.015em;
 }
 
@@ -214,6 +214,7 @@
   .tests {
     display: flex;
     flex-direction: column;
+    margin-top: 40px;
   }
 }
 

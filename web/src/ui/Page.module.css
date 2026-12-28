@@ -52,7 +52,7 @@
   font-size: clamp(42px, 6.4vw, 104px);
   font-weight: 800;
   font-stretch: 70%;
-  line-height: 0.92;
+  line-height: 1.02;
   letter-spacing: -0.015em;
   text-wrap: balance;
 }
@@ -62,7 +62,7 @@
   font-size: clamp(28px, 3.2vw, 46px);
   font-weight: 800;
   font-stretch: 80%;
-  line-height: 1.02;
+  line-height: 1.06;
   text-wrap: balance;
 }
 

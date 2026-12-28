@@ -7,7 +7,7 @@
 
 .crowd li {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 24em);
+  grid-template-columns: minmax(240px, 1fr) minmax(0, 24em);
   align-items: center;
   gap: 10px 40px;
   max-width: none;

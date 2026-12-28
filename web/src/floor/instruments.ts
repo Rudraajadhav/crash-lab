@@ -3,6 +3,7 @@
 import type { CrashStory } from '../market/crash';
 import { heightOf, roundStep, type View } from './camera';
 import type { Stage } from './crowd';
+import { findRoom, type Box } from './room';
 
 const INK = '#16181a';
 const CONCRETE = '#d9dddc';
@@ -39,12 +40,8 @@ export function drawInstruments(ctx: CanvasRenderingContext2D, scene: Scene) {
   const { stage } = scene;
   ctx.clearRect(0, 0, stage.width, stage.height);
   drawTrail(ctx, scene);
-  if (scene.story) {
-    drawBuyersWaiting(ctx, scene);
-    drawMoments(ctx, scene, scene.story);
-  } else {
-    drawSides(ctx, scene);
-  }
+  if (scene.story) drawMoments(ctx, scene, scene.story);
+  else drawSides(ctx, scene);
   drawPriceTag(ctx, scene);
 }
 
@@ -68,7 +65,8 @@ export function drawTape(ctx: CanvasRenderingContext2D, scene: Pick<Scene, 'stag
     const y = heightOf(n * minor, view, stage.height);
     const isMajor = n % 10 === 0;
     ctx.fillRect(left, y - 0.5, isMajor ? 14 : n % 5 === 0 ? 10 : 6, isMajor ? 2 : 1);
-    if (isMajor) ctx.fillText(((n * minor) / 100).toFixed(0), stage.width - 8, y + 0.5);
+    const whole = y > 8 && y < stage.height - 8; // never half a number at the edge
+    if (isMajor && whole) ctx.fillText(((n * minor) / 100).toFixed(0), stage.width - 8, y + 0.5);
   }
 }
 
@@ -90,15 +88,29 @@ function drawTrail(ctx: CanvasRenderingContext2D, scene: Scene) {
   ctx.stroke();
 }
 
-function drawPriceTag(ctx: CanvasRenderingContext2D, scene: Scene) {
-  const { stage, view, price, compact } = scene;
-  const y = heightOf(price, view, stage.height);
+function tagBox(ctx: CanvasRenderingContext2D, { stage, view, price, compact }: Scene): Box {
   const size = compact ? 11 : 15;
   ctx.font = `600 ${size}px ${MEASURED}`;
-  const text = (price / 100).toFixed(2);
-  const width = ctx.measureText(text).width + 14;
+  const width = ctx.measureText((price / 100).toFixed(2)).width + 14;
   const height = size + 12;
-  const left = stage.nowX - width;
+  // In a fast fall the price can outrun the camera. The tag waits at the edge.
+  const top = heightOf(price, view, stage.height) - height / 2;
+  return { left: stage.nowX - width, top: Math.min(Math.max(top, 2), stage.height - height - 2), width: width + 7, height };
+}
+
+/** Words with an edge in the background colour, so lines behind stay clear of them. */
+function drawWords(ctx: CanvasRenderingContext2D, text: string, x: number, y: number, edge: number) {
+  ctx.strokeStyle = CONCRETE;
+  ctx.lineWidth = edge;
+  ctx.lineJoin = 'round';
+  ctx.strokeText(text, x, y);
+  ctx.fillText(text, x, y);
+}
+
+function drawPriceTag(ctx: CanvasRenderingContext2D, scene: Scene) {
+  const { stage, price } = scene;
+  const { left, top, height } = tagBox(ctx, scene); // also sets the font
+  const y = top + height / 2;
   ctx.fillStyle = INK;
   // A tag whose point sits exactly on the price.
   ctx.beginPath();
@@ -111,7 +123,7 @@ function drawPriceTag(ctx: CanvasRenderingContext2D, scene: Scene) {
   ctx.fillStyle = CONCRETE;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillText(text, left + 7, y + 1);
+  ctx.fillText((price / 100).toFixed(2), left + 7, y + 1);
 }
 
 function drawSides(ctx: CanvasRenderingContext2D, scene: Scene) {
@@ -126,12 +138,12 @@ function drawSides(ctx: CanvasRenderingContext2D, scene: Scene) {
   ctx.fillText(`${count.format(buyers)} buyers wait down here`, stage.nowX - 8, y + 74);
 }
 
-/** Behind the crowd, so it only comes into view as the floor empties. */
-function drawBuyersWaiting(ctx: CanvasRenderingContext2D, scene: Scene) {
+/** Comes into view as the floor empties, in the hole the buyers left. */
+export function drawBuyersWaiting(ctx: CanvasRenderingContext2D, scene: Scene) {
   const { stage, view, price, buyers, usualBuyers, compact } = scene;
-  const size = compact ? 30 : Math.min(120, stage.width * 0.075);
+  const size = Math.min(120, stage.width * 0.075, stage.height * 0.13, compact ? 30 : Infinity);
   const x = stage.nowX + (compact ? 10 : 24);
-  const y = stage.height - (compact ? 14 : 40);
+  const y = stage.height - size * 0.3;
   const empty = (1 - buyers / usualBuyers - 0.6) / 0.25;
   // Wait until the camera has pulled back, or sellers would walk over it.
   const clear = (y - size * 0.75 - heightOf(price, view, stage.height)) / 30;
@@ -143,11 +155,11 @@ function drawBuyersWaiting(ctx: CanvasRenderingContext2D, scene: Scene) {
   ctx.textBaseline = 'alphabetic';
   ctx.font = `700 ${size}px ${MEASURED}`;
   const number = count.format(buyers);
-  ctx.fillText(number, x, y);
+  drawWords(ctx, number, x, y, size * 0.16);
   const width = ctx.measureText(number).width;
   ctx.font = `800 ${size * (compact ? 0.5 : 0.36)}px ${TEXT}`;
   const who = buyers === 1 ? 'buyer' : 'buyers';
-  ctx.fillText(compact ? who : `${who} waiting`, x + width + size * 0.2, y);
+  drawWords(ctx, compact ? who : `${who} waiting`, x + width + size * 0.2, y, size * 0.12);
   ctx.globalAlpha = 1;
 }
 
@@ -201,27 +213,40 @@ function drawMoments(ctx: CanvasRenderingContext2D, scene: Scene, story: CrashSt
     { tick: story.panicTick, text: 'Panic spreads' },
   ];
   const firstTick = trail.lastTick - trail.prices.length + 1;
-  ctx.font = `600 ${compact ? 12 : 17}px ${TEXT}`;
+  const radius = compact ? 6 : 9;
+  const taken = [tagBox(ctx, scene)];
+  const size = compact ? 12 : 17;
+  ctx.font = `600 ${size}px ${TEXT}`;
   ctx.textBaseline = 'middle';
   ctx.textAlign = 'left';
-  for (const { tick, text } of moments) {
-    if (tick === null || tick > trail.lastTick) continue;
-    const x = tickX(tick, scene);
-    const y = heightOf(trail.prices[tick - firstTick], view, stage.height);
-    drawTarget(ctx, x, y, compact ? 6 : 9);
-    ctx.fillStyle = INK;
+
+  const seen = moments
+    .filter((m) => m.tick !== null && m.tick <= trail.lastTick)
+    .map(({ tick, text }) => {
+      const x = tickX(tick!, scene);
+      const y = heightOf(trail.prices[tick! - firstTick], view, stage.height);
+      return { tick: tick!, text, x, y };
+    });
+  for (const { x, y } of seen) taken.push({ left: x - radius - 4, top: y - radius - 2, width: radius * 2 + 8, height: radius * 2 + 4 });
+
+  for (const { tick, text, x, y } of seen) {
     const width = ctx.measureText(text).width;
-    const beside = x - (compact ? 14 : 20) - width;
+    const height = size + 6;
+    let left = Math.max(8, x - radius - 11 - width);
+    let middle = y;
     if (tick === story.startTick) {
       // The trail is flat before this one, so the words go above its highest point.
-      const left = Math.max(8, x - width + 9);
+      left = Math.max(8, x - width + radius);
       const wide = Math.ceil(((x - left) / stage.nowX) * trail.ticksShown);
       const highest = Math.max(...trail.prices.slice(Math.max(0, tick - firstTick - wide), tick - firstTick + 1));
-      ctx.fillText(text, left, heightOf(highest, view, stage.height) - (compact ? 16 : 22));
-    } else if (beside >= 8) {
-      ctx.fillText(text, beside, y);
-    } else {
-      ctx.fillText(text, 8, y + 20);
+      middle = heightOf(highest, view, stage.height) - height;
+    }
+    const room = findRoom({ left, top: middle - height / 2, width, height }, taken, stage.height);
+    if (room) {
+      taken.push(room);
+      ctx.fillStyle = INK;
+      drawWords(ctx, text, left, room.top + height / 2, 5);
     }
   }
+  for (const { x, y } of seen) drawTarget(ctx, x, y, radius);
 }
