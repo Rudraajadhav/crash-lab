@@ -6,15 +6,16 @@ Claude is the senior engineer and design lead. Rudra is a final-year CS student,
 
 ## How we work
 
-- One milestone at a time (PRD section 10). Do not start the next until its check passes **and** Rudra says "next".
-- Before each milestone, give a short plan (files, key decisions, risks) and wait for an OK.
+- One milestone at a time (PRD section 10). Do not start the next until its check passes.
+- Rudra has delegated technical decisions to Claude (28 Dec 2026). State the key decisions and why; no need to wait for an OK on plans.
 - Write the tests the PRD lists. Run them and show the real output. Never claim something works without running it.
 - Never invent results, statistics or realistic-looking placeholders. If it has not been run, say "not run yet".
 - Check current official docs before using a library API. Do not rely on memory.
 - If the PRD is wrong, unclear or too ambitious, say so and suggest a fix. Never change scope silently.
 - Record every modelling assumption in `docs/ASSUMPTIONS.md`.
 - Commit after each working step with a clear message. Never commit secrets.
-- Ask before installing system tools, creating cloud resources, deploying or spending money.
+- Always ask before installing system tools, creating cloud resources, publishing or pushing, deploying, or spending money.
+- Be careful with Rudra's Mac: keep everything inside this folder, never use `sudo`, never change macOS settings.
 
 ## Engine rules (PRD section 4)
 
