@@ -73,3 +73,70 @@ cmake --preset debug
 cmake --build --preset debug
 ctest --preset debug
 ```
+
+## M1: traders, fear, crashes and rules
+
+### What happens in one tick
+
+A session is 2,000 ticks. `Market::step()` runs one:
+
+1. Shuffle the traders, so nobody is always first.
+2. Start the crash, if it is time.
+3. Update everyone's fear.
+4. If trading is not halted, let each trader act in turn.
+5. After each trader, check the rules. A halt stops the tick at once.
+6. Write down the price and move on.
+
+### The traders
+
+| Type | What they do | Effect on a crash |
+|---|---|---|
+| Noise | Buy and sell at random near the price | Provide everyday trading |
+| Trend follower | Sell when the price has been falling | Make it worse |
+| Value investor | Buy when the price is below fair value | Stop it, while their cash lasts |
+| Market maker | Offer to buy and sell all the time, but leave when it gets wild | Help until they are needed most |
+| Short seller | Sell borrowed shares when the price falls | Make it worse, then buy back later |
+
+**Short selling:** borrow a share, sell it at 100, buy one back at 80, return it, keep 20. If the price rises instead, you lose. In our code a short position is a negative number of shares.
+
+### Why crashes feed themselves
+
+```
+price falls -> traders get scared -> they cancel their buy orders and sell
+     ^                                                        |
+     +------------- fewer buyers, so it falls further <-------+
+```
+
+This is a **feedback loop**. Nobody wrote "crash by 20%" for the giant seller, rumour or vanishing liquidity crashes. We only start the shock, and the size of the fall comes out of the traders' reactions. It is different for every seed.
+
+We did choose how strong fear is, though. So we can say "in this model, under these assumptions", and never "this proves".
+
+### Fair comparisons
+
+Suppose we test a halt and the crash turns out smaller. Was it the rule, or luck?
+
+Each trader's random numbers depend only on the seed, the tick and who they are. So with the same seed, two rules face the same luck, and any difference comes from the rule. Scientists call this using **common random numbers**.
+
+### A mistake we caught
+
+The giant seller has 40 ticks to sell everything. At first, that clock kept running during a halt. With an 80-tick halt, the giant ran out of time and gave up, so the halt seemed to work brilliantly. The rule had not calmed anyone. We had deleted the seller by accident.
+
+Now shocks pause during a halt, and a test checks it. The lesson: when a result looks good, ask whether you built the answer in.
+
+### One engine, three places
+
+The same C++ is compiled three ways: for the Mac, for Python (using pybind11), and for the browser (WebAssembly, using Emscripten). A test runs five sessions and compares the trade hash. All three give the same five numbers.
+
+This works because the engine only uses whole numbers. A 2.5% fall is stored as 250 **basis points**, never as 0.025.
+
+### How we chose the settings
+
+The first version was broken: calm markets hardly moved, and most shocks wiped out about 85% of the price for good. We adjusted fear, cash and crash sizes by hand on up to 30 seeds, then checked 100 different seeds. They behaved in a similar way.
+
+### Run it yourself
+
+```bash
+cmake --preset python && cmake --build --preset python
+.venv/bin/python -m pytest research/tests
+.venv/bin/python research/explore.py
+```
