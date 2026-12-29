@@ -26,8 +26,12 @@ export async function createPainter(plainCanvas = false): Promise<CrowdPainter> 
 }
 
 async function webglPainter(): Promise<CrowdPainter> {
-  // Loaded separately so the page itself appears sooner.
+  // Loaded separately so the page itself appears sooner. The first part lets
+  // PixiJS work without turning text into code, which our security header forbids.
+  // Naming what we need from the second lets the build drop the rest of PixiJS.
+  const noEval = import('pixi.js/unsafe-eval');
   const { Container, Particle, ParticleContainer, Rectangle, Texture, WebGLRenderer } = await import('pixi.js');
+  await noEval;
   const renderer = new WebGLRenderer();
   await renderer.init({ width: 1, height: 1, backgroundAlpha: 0, antialias: false, autoDensity: true });
 

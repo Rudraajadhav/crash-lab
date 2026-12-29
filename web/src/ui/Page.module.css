@@ -17,6 +17,11 @@
   text-underline-offset: 4px;
 }
 
+/* Easier to tap. Padding on a link inside a line of text does not move the text. */
+.inside a {
+  padding: 5px 0;
+}
+
 .nav a {
   padding: 12px 0;
   font-size: 17px;
