@@ -101,17 +101,38 @@ export function reason(withRule: TrialResult, without: TrialResult): string {
   }
 }
 
-/** Runs the tests in their own worker. "No rule" and the AI only need to run once. */
-export class TrialBook {
-  private bench = new Bench();
-  readonly without = this.all(NO_RULE, 'same');
-  readonly ai = this.all(AI_RULE, 'same');
+// Most phones have several processor cores. One is left for the page itself.
+const WORKERS = Math.max(1, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
 
-  run(rule: Rule, fear: HaltFear = 'same'): Promise<TrialResult[]> {
-    return this.all(rule, fear);
+/** Runs the tests, shared between a few workers that each take the next one in
+ *  turn. "No rule" and the AI only need to run once. */
+export class TrialBook {
+  private benches = Array.from({ length: WORKERS }, () => new Bench());
+  private withoutRuns = this.start(NO_RULE, 'same');
+  private aiRuns: Promise<TrialResult[]> | null = null;
+  readonly without = Promise.all(this.withoutRuns);
+
+  /** The AI's tests wait until the visitor's own are in the queue. */
+  get ai(): Promise<TrialResult[]> {
+    return (this.aiRuns ??= Promise.all(this.start(AI_RULE, 'same')));
   }
 
-  private all(rule: Rule, fear: HaltFear): Promise<TrialResult[]> {
-    return Promise.all(TESTS.map(({ seed, kind }) => this.bench.trial(seed, kind, fear, rule)));
+  /** onProgress gets the share finished so far, from 0 to 1. */
+  run(rule: Rule, fear: HaltFear = 'same', onProgress?: (share: number) => void): Promise<TrialResult[]> {
+    const mine = this.start(rule, fear);
+    void this.ai.catch(() => {}); // whoever shows the AI's score reports the problem
+    const needed = [...this.withoutRuns, ...mine];
+    let finished = 0;
+    for (const run of needed) {
+      run.then(
+        () => onProgress?.(++finished / needed.length),
+        () => {},
+      );
+    }
+    return Promise.all(mine);
+  }
+
+  private start(rule: Rule, fear: HaltFear): Promise<TrialResult>[] {
+    return TESTS.map(({ seed, kind }, i) => this.benches[i % WORKERS].trial(seed, kind, fear, rule));
   }
 }

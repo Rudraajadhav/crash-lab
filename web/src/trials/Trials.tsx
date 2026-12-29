@@ -23,13 +23,17 @@ interface Props {
 export function Trials({ book, rule, onResults, onVerdict, onChange }: Props) {
   const canvases = useRef<(HTMLCanvasElement | null)[]>([]);
   const clock = useRef<HTMLParagraphElement>(null);
+  const progress = useRef<HTMLElement>(null);
   const [runs, setRuns] = useState<{ without: TrialResult[]; withRule: TrialResult[] } | null>(null);
   const [done, setDone] = useState(false);
   const [failed, setFailed] = useState(false);
 
   useEffect(() => {
     let wanted = true;
-    Promise.all([book.without, book.run(rule)]).then(
+    const showProgress = (share: number) => {
+      if (wanted && progress.current) progress.current.textContent = `${Math.floor(share * 100)}%`;
+    };
+    Promise.all([book.without, book.run(rule, 'same', showProgress)]).then(
       ([without, withRule]) => {
         if (!wanted) return;
         setRuns({ without, withRule });
@@ -101,6 +105,10 @@ export function Trials({ book, rule, onResults, onVerdict, onChange }: Props) {
                 Change the rule
               </button>
             </>
+          ) : !runs ? (
+            <p className={css.running}>
+              Running the tests <b ref={progress}>0%</b>
+            </p>
           ) : (
             <p ref={clock} className={css.clock} aria-hidden="true">
               0000

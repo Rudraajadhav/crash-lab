@@ -85,7 +85,7 @@ for (const [width, height] of sizes) {
     await expect(page.locator('[data-ready]')).toBeVisible();
     await check('desk with a rule');
     await button('Run 20 crash tests').click();
-    await expect(button('See the verdict')).toBeVisible();
+    await expect(button('See the verdict')).toBeVisible({ timeout: 30_000 }); // slow computers need longer
     await check('20 crash tests');
     await button('See the verdict').click();
     await expect(page.locator('dl')).toBeVisible({ timeout: 30_000 });
@@ -150,7 +150,7 @@ test('no words overlap at any width from 320 to 2000', async ({ browser }) => {
   await sweep('desk');
   await page.getByRole('group', { name: 'Ban short selling' }).getByLabel('After a fall of').fill('17');
   await page.getByRole('button', { name: 'Run 20 crash tests' }).click();
-  await expect(page.getByRole('button', { name: 'See the verdict' })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'See the verdict' })).toBeVisible({ timeout: 30_000 });
   await sweep('20 crash tests');
   await page.getByRole('button', { name: 'See the verdict' }).click();
   await expect(page.locator('dl')).toBeVisible({ timeout: 30_000 });

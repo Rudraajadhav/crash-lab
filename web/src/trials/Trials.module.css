@@ -40,6 +40,19 @@
   font: 600 30px / 60px var(--measured);
 }
 
+.running {
+  font-size: 18px;
+  line-height: 60px;
+  white-space: nowrap;
+}
+
+.running b {
+  display: inline-block;
+  min-width: 4ch; /* the words stay still while the number grows */
+  font: 600 22px / 1 var(--measured);
+  text-align: right;
+}
+
 /* One column for each kind of crash. */
 .grid {
   display: grid;
@@ -148,7 +161,8 @@
     gap: 16px;
   }
 
-  .clock {
+  .clock,
+  .running {
     line-height: 54px;
   }
 

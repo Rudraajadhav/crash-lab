@@ -34,6 +34,7 @@ test('set a rule, run 20 crashes, see a score', async ({ page }) => {
   await expect(page.getByText('The short-selling ban switched on.')).toBeVisible();
 
   await page.getByRole('button', { name: 'Run 20 crash tests' }).click();
+  await expect(screen(page, 'tests')).toContainText(/Running the tests \d+%/); // never a blank wait
   await expect(screen(page, 'tests').locator('canvas')).toHaveCount(20);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(/^Better in \d+, worse in \d+\.$/, { timeout: 30_000 });
   await page.getByRole('button', { name: 'See the verdict' }).click();
@@ -89,7 +90,7 @@ test('every screen fits a 375px phone', async ({ browser }) => {
   const run = page.getByRole('button', { name: 'Run 20 crash tests' });
   await expect(run).toBeInViewport({ ratio: 1 });
   await run.click();
-  await expect(page.getByRole('button', { name: 'See the verdict' })).toBeInViewport({ ratio: 1 });
+  await expect(page.getByRole('button', { name: 'See the verdict' })).toBeInViewport({ ratio: 1, timeout: 30_000 });
   for (const canvas of await page.locator('canvas').all()) await expect(canvas).toBeInViewport({ ratio: 1 });
   await fits();
   await page.getByRole('button', { name: 'See the verdict' }).click();
