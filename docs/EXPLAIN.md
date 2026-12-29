@@ -353,6 +353,26 @@ The server mixes your internet address with a secret and the date, then scramble
 
 You can change one assumption and watch the scores move. All 17 versions come straight from `research/results.json`, so no score is typed in by hand. Tests check the claims in the text too. If a halt scored above 0 in any version, a test would fail.
 
+### The traders, live
+
+The Method page shows all 1,000 traders of the experiments, sorted by type. The landing page answers "where is everyone waiting?" This one answers "who is selling?"
+
+In a crash, the giant seller pushes the price down. Trend followers see it fall and sell too, which pushes it further. Value investors do the opposite: they buy because it looks cheap.
+
+The slider changes how many trend followers there are. This is the middle fall of 20 crashes:
+
+| Trend followers | Middle fall |
+|---|---|
+| 0% | 4% |
+| 25% (our normal market) | 16% |
+| 50% | 27% |
+
+This is a **feedback loop**: falling makes people sell, and selling makes it fall. The more people who react to the price, the stronger the loop.
+
+Be careful with one thing in an interview. The extra trend followers replace noise traders, so two things change at once: more people follow the price, and fewer trade at random.
+
+How it works: the C++ engine already knew each trader's type, shares and fear. We added a small class that passes them to the website. The trading rules did not change, and a test checks that this market matches the experiments' market trade for trade.
+
 ### Mistakes we caught
 
 - We removed each database protection on purpose to see if a test noticed. One did not get noticed, so we added a test for it.

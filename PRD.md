@@ -269,7 +269,7 @@ Think of high-speed test footage, calibration targets, measuring tape and film f
 
 **5. Findings.** The main result in one sentence, the comparison chart with uncertainty, and what changes when assumptions change.
 
-**6. Method.** Traders, scoring, assumptions, limits, credits, code.
+**6. Method.** Traders, scoring, assumptions, limits, credits, code. The traders are shown live, sorted by type, with a crash button and a slider for the share of trend followers (added 29 Dec 2026). It is for exploring and changes no score.
 
 ### Banned
 

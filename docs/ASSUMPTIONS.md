@@ -103,6 +103,15 @@ The landing page is for showing, not measuring. **No result on the findings page
 | 59 | Official scores arrive in batches, about every 6 hours | GitHub can start scheduled jobs late, and may stop them after 60 days without activity in the project |
 | 60 | Scores belong to engine version 1 | If the engine changes, old scores cannot be compared with new ones |
 
+## The traders on the Method page
+
+| # | Assumption | Why, or what it affects |
+|---|---|---|
+| 61 | Extra trend followers replace noise traders only | One thing changes at a time. But fewer noise traders also means fewer random orders, so the slider does not show trend followers alone |
+| 62 | "Bought" and "sold" compare what a trader holds now with 10 ticks ago | Someone who bought and sold the same amount in that time shows as "neither" |
+| 63 | The page always shows crash number 9 | Of crashes 1 to 20, its falls were closest to the middle fall across the 11 slider settings. The page prints the middle of all 20 as well |
+| 64 | A fall is the lowest price in the 170 ticks after the crash starts | The same length as on the landing page. With 50% trend followers, the price may fall again later |
+
 ## Known weaknesses
 
 - **The model matches only some real patterns** (`research/reality_check.py`). It has extreme moves like the S&P 500, but mostly because we cause crashes on purpose. Calm sessions show almost no clustering of wild days, and returns during crashes follow each other far more than real daily returns do.
