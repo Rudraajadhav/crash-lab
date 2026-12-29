@@ -183,6 +183,15 @@ export class Crowd {
     };
   }
 
+  /** How far right the buyers between these two heights reach. */
+  buyersReach(top: number, bottom: number): number {
+    let reach = 0;
+    for (let i = 0; i < this.size; i++) {
+      if (this.kind[i] === BUYER && this.y[i] > top - 10 && this.y[i] < bottom + 10) reach = Math.max(reach, this.x[i] + 12);
+    }
+    return reach;
+  }
+
   /** Skip the walking: put everyone exactly where they belong. */
   settle(view: View, stage: Stage) {
     for (let i = 0; i < this.size; i++) {

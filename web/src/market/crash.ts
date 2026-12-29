@@ -70,10 +70,12 @@ export function headline(story: CrashStory): string {
   return story.floorTick === null ? 'The price fell. The buyers held.' : 'Buyers left. The price fell through.';
 }
 
-/** One plain sentence or two. Also read out by screen readers. */
-export function describe(story: CrashStory): string {
+/** Two or three plain sentences. Also read out by screen readers.
+ *  The picture stops at the lowest point, so the words say where the price ended. */
+export function describe(story: CrashStory, endPrice: number): string {
+  const climbed = endPrice - story.lowPrice > story.startPrice * 0.01;
   const parts = [
-    `The price fell ${whole.format(story.fallPct)}% in ${story.lowTick - story.startTick} ticks.`,
+    `The price fell ${whole.format(story.fallPct)}% in ${story.lowTick - story.startTick} ticks${climbed ? `, then climbed to ${(endPrice / 100).toFixed(2)}` : ''}.`,
   ];
   parts.push(
     story.panicTick === null

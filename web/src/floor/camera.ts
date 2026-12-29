@@ -14,9 +14,10 @@ export function calmView(price: number): View {
   return { top: price + span * PRICE_FROM_TOP, bottom: price - span * (1 - PRICE_FROM_TOP) };
 }
 
-/** Pulls back so the start of the crash and its low are both in the picture. */
+/** Pulls back so the start of the crash and its low are both in the picture,
+ *  with room under the low for the last buyers and their number. */
 export function crashView(startPrice: number, lowPrice: number): View {
-  const span = Math.max(startPrice * CALM_SPAN, (startPrice - lowPrice) / 0.56);
+  const span = Math.max(startPrice * CALM_SPAN, (startPrice - lowPrice) / 0.5);
   const fromTop = span > startPrice * CALM_SPAN * 1.5 ? 0.24 : PRICE_FROM_TOP;
   return { top: startPrice + span * fromTop, bottom: startPrice - span * (1 - fromTop) };
 }

@@ -27,8 +27,14 @@ group('tellStory', () => {
     const story = tellStory(series([...calm, [98, 0, 900], [97, 5, 800]]), 5, 1000)!;
     expect(story.panicTick).toBeNull();
     expect(story.floorTick).toBeNull();
-    expect(describe(story)).toContain('without a wider panic');
+    expect(describe(story, 97)).toContain('without a wider panic');
+    expect(describe(story, 97)).toContain('The price fell 3% in 1 ticks.');
     expect(headline(story)).toBe('The price fell. The buyers held.');
+  });
+
+  it('says where the price ended if it recovered', () => {
+    const story = tellStory(series([...calm, [70, 0, 0], [102, 0, 0]]).map((t) => ({ ...t, price: t.price * 100 })), 5, 1000)!;
+    expect(describe(story, 10_250)).toContain('The price fell 30% in 0 ticks, then climbed to 102.50.');
   });
 
   it('has nothing to tell before the crash starts', () => {

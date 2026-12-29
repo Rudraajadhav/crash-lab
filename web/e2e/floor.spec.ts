@@ -128,3 +128,29 @@ test('fits a 375px phone without sideways scrolling', async ({ browser }) => {
   for (const button of await page.getByRole('button').all()) await expect(button).toBeInViewport({ ratio: 1 });
   await page.close();
 });
+
+test('the price never jumps: after the crash it visibly rewinds to the lowest point', async ({ page }) => {
+  await page.goto('/?seed=7&traders=1500');
+  await page.getByRole('button', { name: 'Crash it' }).click();
+  // Write down every headline from the crash to the end.
+  const seen = await page.evaluate(
+    () =>
+      new Promise<{ moved: number; rewinding: boolean }[]>((resolve) => {
+        const list: { moved: number; rewinding: boolean }[] = [];
+        const look = () => {
+          const main = document.querySelector('main')!;
+          if (main.dataset.act === 'after') return resolve(list);
+          const [, way, size] = main.querySelector('h1')!.innerText.match(/(Down|Up) (\d+)%/) ?? [];
+          if (way) list.push({ moved: (way === 'Down' ? -1 : 1) * Number(size), rewinding: main.innerText.includes('Rewinding') });
+          requestAnimationFrame(look);
+        };
+        look();
+      }),
+  );
+  const back = seen.filter((s) => s.rewinding).map((s) => s.moved);
+  const lowest = Math.min(...seen.map((s) => s.moved));
+  expect(back[0]).toBeGreaterThan(lowest + 5); // this market recovers, so there is a way to go back
+  expect(back.at(-1)! - lowest).toBeLessThanOrEqual(8); // and it arrives there
+  expect(new Set(back).size).toBeGreaterThan(3); // step by step
+  await expect(page.locator('main')).toContainText(/The price fell \d+% in \d+ ticks, then climbed to \d+\.\d\d\./);
+});

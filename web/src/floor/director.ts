@@ -17,6 +17,8 @@ export interface ShowState {
   act: Act;
   paused: boolean;
   slow: boolean;
+  /** Going back from the end of the crash to its lowest point. */
+  rewinding: boolean;
   /** Ticks since the crash began. */
   frame: number;
   /** Per cent since the crash began. Null until the price has moved. */
@@ -40,6 +42,8 @@ const CRASH_TICKS_PER_SECOND = 12;
 const WARMUP = 240;
 const CALM_TICKS_SHOWN = 170;
 const REPLAY_LEAD = 30;
+const HOLD_SECONDS = 0.7; // look at where the price ended before going back
+const REWIND_SECONDS = 1.5;
 const SQUEEZED_AT = 0.25; // fully squeezed once the price has fallen 25%
 
 export class Director {
@@ -68,7 +72,10 @@ export class Director {
   private usualBuyers = 0;
   private redraw = false; // the pointer moved while the market stands still
   private lowest: Frame | null = null; // the frame the picture stops on
-  private state: ShowState = { act: 'loading', paused: false, slow: false, frame: 0, moved: null, verdict: '', summary: '' };
+  private afterLowest: Frame[] = []; // what the rewind plays backwards
+  private rewindSpeed = 0; // ticks per second
+  private endPrice = 0;
+  private state: ShowState = { act: 'loading', paused: false, slow: false, rewinding: false, frame: 0, moved: null, verdict: '', summary: '' };
 
   constructor(
     private host: HTMLElement, // the crowd's canvas goes in here
@@ -190,11 +197,12 @@ export class Director {
     this.ticks = [];
     this.story = null;
     this.lowest = null;
+    this.afterLowest = [];
     this.owed = 0;
     this.ticksShown = CALM_TICKS_SHOWN;
     this.figures = 0;
     this.options.onSqueeze(0);
-    this.change({ act: 'loading', slow: false, frame: 0, moved: null, verdict: '', summary: '' });
+    this.change({ act: 'loading', slow: false, rewinding: false, frame: 0, moved: null, verdict: '', summary: '' });
     this.feed.open({ seed: this.seed, traders: this.options.traders, warmup, crashTick });
   }
 
@@ -233,6 +241,7 @@ export class Director {
       return this.draw();
     }
     if (this.options.stillness && this.state.act === 'crash') return this.skipToTheEnd();
+    if (this.state.rewinding) return this.rewind(dt);
 
     this.owed += dt * (this.state.slow ? CRASH_TICKS_PER_SECOND : CALM_TICKS_PER_SECOND);
     while (this.owed >= 1) {
@@ -246,7 +255,30 @@ export class Director {
     }
     this.glide(dt);
     this.draw();
-    if (this.story && isOver(this.story, this.lastTick)) this.finish();
+    if (this.story && isOver(this.story, this.lastTick)) {
+      this.endPrice = this.prices[this.prices.length - 1];
+      this.rewindSpeed = this.afterLowest.length / REWIND_SECONDS;
+      this.owed = -HOLD_SECONDS * this.rewindSpeed;
+      this.change({ rewinding: true });
+    }
+  }
+
+  /** Play the ticks backwards to the lowest point, so the price never jumps. */
+  private rewind(dt: number) {
+    this.owed += dt * this.rewindSpeed;
+    while (this.owed >= 1 && this.afterLowest.length > 0) {
+      this.owed -= 1;
+      this.afterLowest.pop();
+      const frame = this.afterLowest.at(-1) ?? this.lowest!;
+      this.prices.pop();
+      this.lastTick = frame.tick;
+      this.countSides(frame);
+      this.crowd!.update(frame, this.view, this.stage);
+      this.showProgress(frame);
+    }
+    this.glide(dt);
+    this.draw();
+    if (this.afterLowest.length === 0) this.finish();
   }
 
   /** Reduced motion: no slow motion, just the finished picture. */
@@ -254,6 +286,7 @@ export class Director {
     for (let frame = this.feed.take(); frame; frame = this.feed.take()) {
       this.advance(frame);
       if (this.story && isOver(this.story, this.lastTick)) {
+        this.endPrice = this.prices[this.prices.length - 1];
         this.glide(100);
         this.crowd!.settle(this.view, this.stage);
         this.draw();
@@ -262,7 +295,7 @@ export class Director {
     }
   }
 
-  /** Go back to the lowest point and stop there: that is where the hole is. */
+  /** Stop on the lowest point: that is where the hole is. */
   private finish() {
     const story = this.story!;
     if (this.lowest) {
@@ -274,7 +307,8 @@ export class Director {
       this.crowd!.settle(this.view, this.stage);
       this.draw();
     }
-    this.change({ act: 'after', slow: false, frame: story.lowTick - story.startTick, verdict: headline(story), summary: describe(story) });
+    this.change({ act: 'after', slow: false, rewinding: false, frame: story.lowTick - story.startTick, verdict: headline(story), summary: describe(story, this.endPrice) });
+    this.redraw = true; // now that everyone stands still, the number can step aside
   }
 
   private countSides({ sellers, waiting }: Frame) {
@@ -290,14 +324,16 @@ export class Director {
     this.lastTick = frame.tick;
     if (this.crashTick !== null && frame.tick >= this.crashTick) {
       this.story = tellStory(this.ticks, this.crashTick, this.options.traders);
-      if (this.story?.lowTick === frame.tick) this.lowest = frame;
-      const slow = !this.options.stillness && frame.tick < (this.story?.lowTick ?? 0) + 14;
-      const since = frame.tick - this.crashTick;
-      if (slow !== this.state.slow || since !== this.state.frame) {
-        const percent = this.story ? Math.round((frame.price / this.story.startPrice - 1) * 100) : 0;
-        this.change({ slow, frame: since, moved: percent === 0 && this.state.moved === null ? null : percent });
+      if (this.story?.lowTick === frame.tick) {
+        this.lowest = frame;
+        this.afterLowest = [];
+      } else if (this.lowest) {
+        this.afterLowest.push(frame);
       }
-      if (since === 0 && !this.options.stillness) this.crowd!.strike(frame.price);
+      const slow = !this.options.stillness && frame.tick < (this.story?.lowTick ?? 0) + 14;
+      if (slow !== this.state.slow) this.change({ slow });
+      this.showProgress(frame);
+      if (frame.tick === this.crashTick && !this.options.stillness) this.crowd!.strike(frame.price);
     } else if (this.ticks.length > 600) {
       this.ticks.splice(0, 300);
       this.prices.splice(0, 300);
@@ -306,6 +342,12 @@ export class Director {
     this.crowd!.update(frame, this.view, this.stage);
     const pace = this.state.slow ? CRASH_TICKS_PER_SECOND : CALM_TICKS_PER_SECOND;
     this.sound.tick(this.crowd!.leaving / this.crowd!.size, frame.panicking / this.options.traders, 1 / pace);
+  }
+
+  /** The frame counter, and how far the price has moved. */
+  private showProgress({ tick, price }: Frame) {
+    const percent = this.story ? Math.round((price / this.story.startPrice - 1) * 100) : 0;
+    this.change({ frame: tick - this.crashTick!, moved: percent === 0 && this.state.moved === null ? null : percent });
   }
 
   /** Move the camera, the price and the headline smoothly. */
@@ -321,7 +363,7 @@ export class Director {
     };
     // The crash itself fills the right half of the trail, clear of the words.
     const since = story ? this.lastTick - story.startTick : 0;
-    this.ticksShown = follow(this.ticksShown, Math.max(CALM_TICKS_SHOWN, since * 2), 0.5, dt);
+    if (!this.state.rewinding) this.ticksShown = follow(this.ticksShown, Math.max(CALM_TICKS_SHOWN, since * 2), 0.5, dt);
     if (story && !this.options.stillness) {
       this.options.onSqueeze(Math.min(1, (story.startPrice - this.price) / story.startPrice / SQUEEZED_AT));
     }
@@ -350,7 +392,7 @@ export class Director {
     this.painter.paint(this.crowd);
     const over = this.over.getContext('2d')!;
     drawTape(over, scene);
-    if (this.story) drawBuyersWaiting(over, scene);
+    if (this.story) drawBuyersWaiting(over, scene, this.state.act === 'after' ? this.crowd : null);
     const look = this.look();
     if (look) drawLook(over, scene, look);
   }

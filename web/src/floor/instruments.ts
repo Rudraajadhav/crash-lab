@@ -2,7 +2,7 @@
 
 import type { CrashStory } from '../market/crash';
 import { heightOf, roundStep, type View } from './camera';
-import type { Stage } from './crowd';
+import type { Crowd, Stage } from './crowd';
 import { findRoom, type Box } from './room';
 
 const INK = '#16181a';
@@ -139,11 +139,12 @@ function drawSides(ctx: CanvasRenderingContext2D, scene: Scene) {
 }
 
 /** Comes into view as the floor empties, in the hole the buyers left. */
-export function drawBuyersWaiting(ctx: CanvasRenderingContext2D, scene: Scene) {
+export function drawBuyersWaiting(ctx: CanvasRenderingContext2D, scene: Scene, crowd: Crowd | null) {
   const { stage, view, price, buyers, usualBuyers, compact } = scene;
   const size = Math.min(120, stage.width * 0.075, stage.height * 0.13, compact ? 30 : Infinity);
-  const x = stage.nowX + (compact ? 10 : 24);
   const y = stage.height - size * 0.3;
+  // Once everyone stands still, never cover the people we are counting.
+  const x = Math.max(stage.nowX + (compact ? 10 : 24), crowd?.buyersReach(y - size * 0.75, y) ?? 0);
   const empty = (1 - buyers / usualBuyers - 0.6) / 0.25;
   // Wait until the camera has pulled back, or sellers would walk over it.
   const clear = (y - size * 0.75 - heightOf(price, view, stage.height)) / 30;

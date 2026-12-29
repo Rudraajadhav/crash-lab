@@ -20,7 +20,7 @@ function readAddress() {
   };
 }
 
-const opening: ShowState = { act: 'loading', paused: false, slow: false, frame: 0, moved: null, verdict: '', summary: '' };
+const opening: ShowState = { act: 'loading', paused: false, slow: false, rewinding: false, frame: 0, moved: null, verdict: '', summary: '' };
 
 /** `onTry` is called with the crash just seen, when the visitor wants to stop it. */
 export function Floor({ onTry }: { onTry: (crash: LastCrash) => void }) {
@@ -64,7 +64,7 @@ export function Floor({ onTry }: { onTry: (crash: LastCrash) => void }) {
     setPointedAt(director.current?.pointByRows(rows) ?? '');
   };
 
-  const { act, paused, slow, frame, moved, verdict, summary } = state;
+  const { act, paused, slow, rewinding, frame, moved, verdict, summary } = state;
   const finished = act === 'after';
 
   return (
@@ -139,7 +139,7 @@ export function Floor({ onTry }: { onTry: (crash: LastCrash) => void }) {
               {act === 'crash' && (
                 <p className={css.counter}>
                   <span className={css.measured}>{String(frame).padStart(4, '0')}</span>
-                  {slow ? 'Half speed' : 'Full speed'}
+                  {rewinding ? 'Rewinding' : slow ? 'Half speed' : 'Full speed'}
                 </p>
               )}
             </>
