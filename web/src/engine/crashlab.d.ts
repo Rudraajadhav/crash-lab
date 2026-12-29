@@ -51,7 +51,21 @@ export interface Trial {
   delete(): void;
 }
 
+/** 1,000 traders seen by type, for the Method page. */
+export interface CrowdMarket {
+  step(): void;
+  crash(): void;
+  /** The position of each trader's type in the C++ TraderType. */
+  types(): Uint8Array;
+  /** 1 = bought in the last 10 ticks, 2 = sold, plus 4 if panicking. */
+  doing(): Uint8Array;
+  price(): number;
+  tradeHash(): string;
+  delete(): void;
+}
+
 export interface Engine {
+  CrowdMarket: new (seed: number, trendPct: number) => CrowdMarket;
   BrowserMarket: new (
     seed: number,
     traders: number,

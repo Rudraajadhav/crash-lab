@@ -1,34 +1,8 @@
 import { Page, Section } from '../ui/Page';
-import { CROWD } from './crowd';
+import { TraderGroups } from './TraderGroups';
 import css from './Method.module.css';
 
 const CODE = import.meta.env.VITE_CODE_URL as string | undefined;
-
-/** One figure for every ten traders. In ink, because anyone can buy or sell. */
-function Crowd() {
-  return (
-    <ul className={css.crowd}>
-      {CROWD.map(({ name, share, does }) => (
-        <li key={name}>
-          <span className={css.figures} aria-hidden="true">
-            {Array.from({ length: share }, (_, i) => (
-              <svg key={i} viewBox="0 0 12 12">
-                <circle cx="6" cy="3.1" r="2.3" />
-                <path d="M4.6 5.6h2.8l1.9 5.6H2.7z" />
-              </svg>
-            ))}
-          </span>
-          <span>
-            <strong>
-              {name}, {share * 10}
-            </strong>
-            {does}
-          </span>
-        </li>
-      ))}
-    </ul>
-  );
-}
 
 export function Method() {
   return (
@@ -39,9 +13,9 @@ export function Method() {
         traders do the rest. It is a model for learning. It does not predict real markets and is not investment advice.
       </p>
 
-      <Section title="The traders">
-        <p>The experiments and all scores use 1,000 traders, with one figure below for every ten.</p>
-        <Crowd />
+      <TraderGroups />
+
+      <Section title="How panic spreads">
         <p>
           Anyone except market makers and short sellers can panic. Fear rises when the price falls and spreads between
           traders. A panicking trader takes back their orders and may sell at any price. That lowers the price, which

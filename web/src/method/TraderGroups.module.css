@@ -1,0 +1,200 @@
+/* Controls on the left and the traders on the right, so both fit on one screen. */
+.section {
+  display: grid;
+  grid-template: 'lead groups' auto 'tail groups' 1fr / minmax(0, 5fr) minmax(0, 7fr);
+  column-gap: 48px;
+  margin-top: 56px;
+  border-top: 3px solid var(--ink);
+}
+
+.lead {
+  grid-area: lead;
+  padding-top: 20px;
+}
+
+.lead h2 {
+  margin-top: 0;
+}
+
+.buttons {
+  display: flex;
+  gap: 12px;
+  margin: 24px 0 20px;
+}
+
+.buttons button:last-child {
+  min-width: 104px; /* "Play" and "Pause" take the same room */
+}
+
+.price {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: end;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.price canvas {
+  display: block;
+  width: 100%;
+  height: 84px;
+}
+
+.price p {
+  min-width: 7.6em;
+  margin: 0;
+  font-size: 16px;
+  text-align: right;
+}
+
+.section b {
+  font-family: var(--measured);
+  font-weight: 600;
+}
+
+/* Room for two results, so nothing jumps when they arrive. */
+.results {
+  min-height: 114px;
+  margin: 14px 0 12px;
+}
+
+.results p {
+  margin-top: 0;
+  font-size: 17px;
+  line-height: 1.45;
+}
+
+.results p + p {
+  margin-top: 8px;
+}
+
+.groups,
+.key {
+  padding: 0;
+  list-style: none;
+}
+
+.groups {
+  grid-area: groups;
+}
+
+.groups li {
+  max-width: none;
+  padding: 10px 0 12px;
+  font-size: 16px;
+  line-height: 1.35;
+}
+
+.groups li + li {
+  border-top: 2px solid var(--ink);
+}
+
+.heading {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  column-gap: 20px;
+}
+
+.heading strong {
+  font-size: 21px;
+}
+
+/* Fixed widths, so the words stay still while the numbers change. */
+.counts {
+  display: grid;
+  grid-template-columns: 6.4em 6em 7.6em;
+  font-size: 15px;
+  white-space: nowrap;
+}
+
+.figures {
+  margin-top: 8px;
+}
+
+.figures canvas {
+  display: block;
+}
+
+.tail {
+  grid-area: tail;
+}
+
+.key {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px 22px;
+}
+
+.key li {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 15px;
+}
+
+.key svg {
+  width: 14px;
+  height: 14px;
+}
+
+.tail p {
+  margin-top: 12px;
+  font-size: 16px;
+}
+
+@media (max-width: 899px) {
+  .section {
+    display: block;
+    margin-top: 44px;
+  }
+
+  /* The buttons stay in reach while you scroll through the traders. */
+  .lead {
+    display: contents;
+  }
+
+  .lead h2 {
+    padding-top: 16px;
+  }
+
+  .buttons {
+    position: sticky;
+    top: -1px;
+    z-index: 1;
+    margin: 14px 0 10px;
+    padding: 10px 0;
+    background: var(--concrete);
+    box-shadow: 0 -24px var(--concrete); /* covers the page's own margin above */
+  }
+
+  .groups {
+    border-top: 2px solid var(--ink);
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .tail {
+    margin-top: 16px;
+  }
+
+  .results {
+    min-height: 70px;
+  }
+}
+
+@media (max-width: 719px) {
+  .price canvas {
+    height: 60px;
+  }
+
+  .results {
+    min-height: 108px;
+  }
+}
+
+@media (max-width: 359px) {
+  .counts {
+    font-size: 13px;
+  }
+}

@@ -5,7 +5,9 @@
 #include <emscripten/val.h>
 
 #include <cstdint>
+#include <deque>
 #include <string>
+#include <utility>
 #include <vector>
 
 #include "crashlab/market.hpp"
@@ -167,6 +169,65 @@ private:
     std::uint64_t hash_ = 0;
 };
 
+// 1,000 traders seen by type, for the Method page. The experiments' settings,
+// except that visitors can swap noise traders for trend followers.
+class CrowdMarket {
+public:
+    static constexpr int memory = 10;  // "bought" and "sold" mean in the last 10 ticks
+
+    CrowdMarket(int seed, int trend_pct) : market_(make_config(seed, trend_pct)) {
+        // The giant seller comes last and is not one of the crowd.
+        const auto& all = market_.traders();
+        for (std::size_t i = 0; i + 1 < all.size(); ++i) types_.push_back(static_cast<std::uint8_t>(all[i].type));
+        doing_.resize(types_.size());
+        remember();
+    }
+
+    void step() {
+        market_.step();
+        remember();
+        const auto& all = market_.traders();
+        for (std::size_t i = 0; i < doing_.size(); ++i) {
+            const Quantity change = all[i].shares - held_.front()[i];
+            doing_[i] = change > 0 ? 1 : change < 0 ? 2 : 0;
+            if (all[i].fear > all[i].fear_threshold) doing_[i] += 4;
+        }
+    }
+
+    void crash() { market_.trigger_crash(CrashType::GiantSeller); }
+
+    // Views into WebAssembly memory, one entry per trader. Copy them straight away.
+    val types() const { return val(typed_memory_view(types_.size(), types_.data())); }
+    // 1 = holds more shares than 10 ticks ago, 2 = holds fewer, plus 4 if panicking.
+    val doing() const { return val(typed_memory_view(doing_.size(), doing_.data())); }
+
+    int price() const { return static_cast<int>(market_.history().back().price); }
+    std::string trade_hash() const { return std::to_string(market_.trade_hash()); }
+
+private:
+    static Config make_config(int seed, int trend_pct) {
+        Config config;
+        config.seed = static_cast<std::uint64_t>(seed);
+        config.ticks = 1'000'000;  // runs for as long as the page is open
+        config.noise_pct += config.trend_pct - trend_pct;
+        config.trend_pct = trend_pct;
+        return config;
+    }
+
+    // Writes down what everyone holds now, and forgets the oldest note.
+    void remember() {
+        std::vector<Quantity> now;
+        for (std::size_t i = 0; i < types_.size(); ++i) now.push_back(market_.traders()[i].shares);
+        held_.push_back(std::move(now));
+        if (held_.size() > memory + 1) held_.pop_front();
+    }
+
+    Market market_;
+    std::vector<std::uint8_t> types_;
+    std::vector<std::uint8_t> doing_;
+    std::deque<std::vector<Quantity>> held_;
+};
+
 }  // namespace
 
 EMSCRIPTEN_BINDINGS(crashlab) {
@@ -195,6 +256,15 @@ EMSCRIPTEN_BINDINGS(crashlab) {
         .function("difficultyCost", &Trial::difficulty_cost)
         .function("interferenceCost", &Trial::interference_cost)
         .function("tradeHash", &Trial::trade_hash);
+
+    emscripten::class_<CrowdMarket>("CrowdMarket")
+        .constructor<int, int>()
+        .function("step", &CrowdMarket::step)
+        .function("crash", &CrowdMarket::crash)
+        .function("types", &CrowdMarket::types)
+        .function("doing", &CrowdMarket::doing)
+        .function("price", &CrowdMarket::price)
+        .function("tradeHash", &CrowdMarket::trade_hash);
 
     emscripten::class_<BrowserMarket>("BrowserMarket")
         .constructor<int, int, int, int, int, Rules>()

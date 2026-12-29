@@ -95,6 +95,14 @@ for (const [width, height] of sizes) {
       await page.reload();
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
       await page.waitForTimeout(300);
+      if (name === 'method') {
+        // Crash two different crowds, so both results are on the page too.
+        for (const trend of [25, 50]) {
+          await page.getByRole('slider').fill(String(trend / 5));
+          await button('Crash it').click();
+          await expect(page.locator('main')).toContainText(`With ${trend}% trend followers`);
+        }
+      }
       // Look at the whole page, one window at a time.
       const scroller = page.locator('main').locator('..');
       const length = await scroller.evaluate((el) => el.scrollHeight);

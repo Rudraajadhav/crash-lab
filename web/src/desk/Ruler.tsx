@@ -1,17 +1,17 @@
 import type { Control, Rule } from '../rules/rule';
 import css from './Ruler.module.css';
 
-interface Props {
+interface Props<T> {
   label: string;
-  control: Control;
-  rule: Rule;
-  onRule: (rule: Rule) => void;
+  control: Control<T>;
+  rule: T;
+  onRule: (rule: T) => void;
   /** This part of the rule is switched off, so the control does nothing yet. */
   idle?: boolean;
 }
 
 /** A normal range input underneath, so keyboards and screen readers just work. */
-export function Ruler({ label, control, rule, onRule, idle = false }: Props) {
+export function Ruler<T = Rule>({ label, control, rule, onRule, idle = false }: Props<T>) {
   const { steps, major } = control;
   const marks = Array.from({ length: steps + 1 }, (_, i) => i);
   return (

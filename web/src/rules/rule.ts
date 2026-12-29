@@ -19,16 +19,17 @@ export const AI_RULE: Rule = { ...NO_RULE, banFallBps: 201, window: 51, banLengt
 /** Its score on the experiment's 1,000 test sessions, from the same file. */
 export const AI_TEST_SCORE = 26.3;
 
-export interface Control {
+/** How a ruler reads and changes one part of something, usually a rule. */
+export interface Control<T = Rule> {
   steps: number; // positions run from 0 to this
   low: string; // printed at each end of the ruler
   high: string;
   /** Long marks on the ruler are this many positions apart. */
   major: number;
-  read(rule: Rule): number;
-  write(rule: Rule, position: number): Rule;
+  read(rule: T): number;
+  write(rule: T, position: number): T;
   /** The value as shown and as read out. */
-  show(rule: Rule): string;
+  show(rule: T): string;
 }
 
 const percent = (bps: number) => `${+(bps / 100).toFixed(1)}%`;
