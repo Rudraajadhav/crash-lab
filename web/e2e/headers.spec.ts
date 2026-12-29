@@ -4,7 +4,11 @@ import { readFileSync } from 'node:fs';
 test('nothing the site does is blocked by its own security header', async ({ page }) => {
   test.setTimeout(60_000);
   const problems: string[] = [];
-  page.on('console', (message) => ['error', 'warning'].includes(message.type()) && problems.push(message.text()));
+  page.on('console', (message) => {
+    if (!['error', 'warning'].includes(message.type())) return;
+    if (message.text().includes('GL Driver Message')) return; // a speed tip from the graphics driver, not a problem
+    problems.push(message.text());
+  });
   page.on('pageerror', (error) => problems.push(error.message));
   await page.route('http://leaderboard.test/**', (route) =>
     route.fulfill({ headers: { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Headers': '*' }, json: [] }),
