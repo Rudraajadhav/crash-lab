@@ -161,12 +161,11 @@
 
   .buttons {
     position: sticky;
-    top: -1px;
+    top: -24px; /* the page's own margin, so they stop at the very top */
     z-index: 1;
     margin: 14px 0 10px;
     padding: 10px 0;
     background: var(--concrete);
-    box-shadow: 0 -24px var(--concrete); /* covers the page's own margin above */
   }
 
   .groups {
@@ -184,6 +183,10 @@
 }
 
 @media (max-width: 719px) {
+  .buttons {
+    top: -10px;
+  }
+
   .price canvas {
     height: 60px;
   }

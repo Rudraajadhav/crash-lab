@@ -49,3 +49,23 @@ test('the traders by type: no movement for people who asked for less', async ({ 
   await expect(page.getByRole('button', { name: 'Play' })).toBeVisible();
   await page.close();
 });
+
+test('the traders by type: the buttons never paint over the words above them', async ({ browser }) => {
+  test.setTimeout(60_000);
+  const page = await browser.newPage({ viewport: { width: 1440, height: 900 }, reducedMotion: 'reduce' });
+  await page.goto('/#method');
+  await expect(page.getByRole('button', { name: 'Crash it' })).toBeEnabled();
+  const words = page.locator('section[data-crowd] p').first();
+  const buttons = page.locator('section[data-crowd] div:has(> button)');
+  for (let width = 320; width <= 1440; width += 40) {
+    await page.setViewportSize({ width, height: 900 });
+    await words.evaluate((el) => el.scrollIntoView({ block: 'center' }));
+    // The words must look the same with and without the buttons there.
+    const seen = await words.screenshot();
+    await buttons.evaluate((el) => (el.style.visibility = 'hidden'));
+    const uncovered = await words.screenshot();
+    await buttons.evaluate((el) => (el.style.visibility = ''));
+    expect(seen.equals(uncovered), `covered at ${width}px wide`).toBe(true);
+  }
+  await page.close();
+});

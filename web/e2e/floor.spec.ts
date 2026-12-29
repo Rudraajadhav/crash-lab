@@ -50,6 +50,24 @@ test('pointing at the crowd counts who waits there', async ({ browser }) => {
   await page.close();
 });
 
+test('on a phone, touching the crowd counts who waits there', async ({ browser }) => {
+  const page = await browser.newPage({ viewport: { width: 390, height: 700 }, isMobile: true, hasTouch: true, reducedMotion: 'reduce' });
+  await page.goto('/?seed=4');
+  await expect(act(page, 'calm')).toBeVisible();
+  await expect(page.locator('main')).toContainText('Touch them to count who is waiting');
+  const picture = page.getByRole('img');
+  await page.waitForTimeout(500);
+  const still = await picture.screenshot();
+  // A finger held down, which a quick tap would not show.
+  const finger = await page.context().newCDPSession(page);
+  await finger.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x: 200, y: 280 }] });
+  await expect.poll(async () => (await picture.screenshot()).equals(still)).toBe(false);
+  await page.screenshot({ path: 'test-results/touch.png' });
+  await finger.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+  await expect.poll(async () => (await picture.screenshot()).equals(still)).toBe(true);
+  await page.close();
+});
+
 test('sound is off until asked for', async ({ page }) => {
   await page.goto('/?seed=4&traders=1000');
   const sound = page.getByRole('button', { name: /Sound/ });

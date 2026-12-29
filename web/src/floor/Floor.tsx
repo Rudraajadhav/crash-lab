@@ -151,7 +151,7 @@ export function Floor({ onTry }: { onTry: (crash: LastCrash) => void }) {
       <div className={css.name}>
         <p>
           <strong>Crash Lab</strong>
-          {traders.toLocaleString('en-GB')} simulated traders. Point at them to count who is waiting. It does not predict real markets and is not investment
+          {traders.toLocaleString('en-GB')} simulated traders. {matchMedia('(pointer: coarse)').matches ? 'Touch' : 'Point at'} them to count who is waiting. It does not predict real markets and is not investment
           advice.
         </p>
         <nav className={css.links} aria-label="Pages">
